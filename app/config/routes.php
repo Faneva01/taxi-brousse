@@ -1,5 +1,9 @@
 <?php
 
+use app\controllers\AuthController;
+use app\controllers\DashboardController;
+use app\middlewares\AuthMiddleware;
+use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
@@ -8,8 +12,16 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// Vérification de la connexion à la base
-$router->get('/api/db-check', function () use ($app) {
-	$nbUsers = $app->db()->fetchField('SELECT COUNT(*) FROM users');
-	$app->json(['status' => 'ok', 'users' => (int) $nbUsers]);
-});
+$router->group('', function (Router $router) use ($app) {
+
+	// Pages publiques
+	$router->get('/login', [AuthController::class, 'showLogin']);
+	$router->post('/login', [AuthController::class, 'login']);
+	$router->post('/logout', [AuthController::class, 'logout']);
+
+	// Pages réservées aux personnes connectées
+	$router->group('', function (Router $router) {
+		$router->get('/', [DashboardController::class, 'index']);
+	}, [AuthMiddleware::class]);
+
+}, [SecurityHeadersMiddleware::class]);

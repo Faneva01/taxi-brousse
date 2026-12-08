@@ -36,6 +36,15 @@ use Tracy\Debugger;
  * For advanced options, see the plugin documentation above.
  **********************************************/
 
+// Session PHP native (utilisée pour l'authentification)
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	session_start([
+		'cookie_httponly' => true,   // cookie inaccessible au JavaScript
+		'cookie_samesite' => 'Lax',  // limite l'envoi du cookie depuis d'autres sites
+		'use_strict_mode' => true,   // refuse les identifiants de session inventés
+	]);
+}
+
 /*********************************************
  *           Tracy Debugger Setup            *
  *********************************************

@@ -1,0 +1,85 @@
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: #1f2933;
+	background: #f4f5f7;
+}
+
+h1 { margin: 0 0 8px; }
+
+/* Page de connexion */
+.auth {
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.card {
+	width: 100%;
+	max-width: 380px;
+	padding: 32px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+.subtitle { margin: 0 0 24px; color: #52606d; }
+
+label { display: block; margin: 16px 0 6px; font-weight: 600; }
+
+input[type="email"],
+input[type="password"] {
+	width: 100%;
+	padding: 10px 12px;
+	font-size: 1rem;
+	border: 1px solid #cbd2d9;
+	border-radius: 6px;
+}
+
+input:focus { outline: 2px solid #0b6e4f; outline-offset: 1px; }
+
+.btn {
+	width: 100%;
+	min-height: 44px;
+	margin-top: 24px;
+	font-size: 1rem;
+	font-weight: 600;
+	color: #fff;
+	background: #0b6e4f;
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.btn:hover { background: #095c42; }
+
+.btn-link {
+	width: auto;
+	min-height: 0;
+	margin: 0 0 0 12px;
+	padding: 0;
+	color: #0b6e4f;
+	background: none;
+	text-decoration: underline;
+}
+
+.btn-link:hover { background: none; }
+
+.alert { padding: 10px 12px; border-radius: 6px; }
+.alert-error { color: #9b1c1c; background: #fde8e8; }
+
+/* Pages connectées */
+.topbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 24px;
+	background: #fff;
+	border-bottom: 1px solid #e4e7eb;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
