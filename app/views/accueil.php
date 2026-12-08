@@ -42,7 +42,7 @@ if (empty($produits)) {
         <?php }?>
     </main>
     <footer>
-        <p>&copy; 2025 E-Varotra</p>
+        <p>&copy; 2026 E-Varotra</p>
     </footer>
 </body>
 </html>

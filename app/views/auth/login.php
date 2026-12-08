@@ -18,5 +18,6 @@
 			autocomplete="current-password" required>
 
 		<button type="submit" class="btn">Se connecter</button>
+		<a href="" class="inscrire">S'incrire ?</a>
 	</form>
 </main>
