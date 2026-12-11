@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<title>Maquette 02 · Liste des clients</title>
+	<link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+	<p class="label">02 · Liste des clients — /clients</p>
+
+	<header class="topbar">
+		<nav><strong>Taxi-brousse</strong><a href="#">Tableau de bord</a><a href="#">Clients</a></nav>
+		<span>Prénom Nom (rôle) · <a href="#">Déconnexion</a></span>
+	</header>
+
+	<main class="container">
+		<div class="head">
+			<h1>Clients <span class="muted">(15)</span></h1>
+			<span class="btn">+ Nouveau client</span>
+		</div>
+
+		<p class="alert alert-success">Client créé.</p>
+
+		<table>
+			<tr><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Adresse</th><th></th></tr>
+			<tr><td>Andrianaivo</td><td>Tiana</td><td>0321100006</td><td>Mahajanga</td><td><a href="#">Voir</a></td></tr>
+			<tr><td>Rabe</td><td>Lova</td><td>0331100004</td><td>Toamasina</td><td><a href="#">Voir</a></td></tr>
+			<tr><td>Rafidy</td><td>Toky</td><td>0341100013</td><td>Antananarivo</td><td><a href="#">Voir</a></td></tr>
+		</table>
+
+		<div class="pagination">
+			<span class="current">1</span><span>2</span><span>Suivant »</span>
+		</div>
+
+		<span class="note">État vide</span>
+		<div class="empty">
+			<p>Aucun client enregistré pour le moment.</p>
+			<span class="btn">Ajouter le premier client</span>
+		</div>
+	</main>
+</body>
+</html>

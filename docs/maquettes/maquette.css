@@ -1,0 +1,54 @@
+/* Style commun des maquettes fil de fer */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; color: #1f2933; background: #f4f5f7; }
+.label { margin: 0; padding: 8px 16px; font-size: 13px; color: #9aa5b1; background: #fff; border-bottom: 1px dashed #cbd2d9; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e4e7eb; }
+.topbar nav { display: flex; gap: 20px; }
+.topbar a { color: #0b6e4f; font-weight: 600; text-decoration: none; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 24px; }
+.center { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+.card { width: 100%; max-width: 400px; padding: 28px; background: #fff; border: 1px solid #cbd2d9; border-radius: 8px; }
+.card-wide { max-width: 520px; margin: 0 auto; }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+h1 { margin: 0 0 8px; font-size: 24px; }
+h2 { margin: 28px 0 12px; font-size: 20px; }
+.muted { color: #52606d; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; font-weight: 600; font-size: 15px; color: #fff; background: #0b6e4f; text-decoration: none; }
+.btn-block { width: 100%; margin-top: 20px; }
+.btn-danger { background: #b42318; }
+.btn-secondary { color: #1f2933; background: #e4e7eb; }
+
+.alert { margin: 0 0 16px; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+.alert-success { color: #03543f; background: #def7ec; }
+.alert-error { color: #9b1c1c; background: #fde8e8; }
+.alert-warning { color: #723b13; background: #fdf6b2; }
+
+label { display: block; margin: 14px 0 6px; font-weight: 600; }
+.input { height: 40px; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 6px; color: #9aa5b1; }
+.input.invalid { border: 2px solid #b42318; }
+.field-error { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: #b42318; }
+.hint { display: block; margin-top: 4px; font-size: 13px; color: #52606d; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e4e7eb; }
+th { background: #f9fafb; font-size: 14px; color: #52606d; }
+td a { color: #0b6e4f; font-weight: 600; }
+.num { text-align: right; }
+
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; padding: 20px; background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; }
+.details dt { font-weight: 600; color: #52606d; }
+.details dd { margin: 0; }
+
+.pagination { display: flex; gap: 6px; justify-content: center; margin-top: 16px; }
+.pagination span { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border: 1px solid #cbd2d9; border-radius: 6px; color: #0b6e4f; background: #fff; }
+.pagination .current { color: #fff; background: #0b6e4f; border-color: #0b6e4f; }
+
+.empty { padding: 24px; text-align: center; color: #52606d; background: #fff; border: 1px dashed #cbd2d9; border-radius: 8px; }
+.actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+
+/* Annotation courte d'un état */
+.note { display: inline-block; margin: 20px 0 6px; padding: 2px 8px; font-size: 12px; color: #52606d; background: #fff; border: 1px dashed #9aa5b1; border-radius: 4px; }

@@ -1,7 +1,9 @@
 <main class="container">
 	<div class="page-head">
 		<h1>Clients <small>(<?= $total ?>)</small></h1>
-		<a href="/clients/nouveau" class="btn btn-inline">+ Nouveau client</a>
+		<?php if (\app\utils\Auth::can('clients.creer')): ?>
+			<a href="/clients/nouveau" class="btn btn-inline">+ Nouveau client</a>
+		<?php endif; ?>
 	</div>
 
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
