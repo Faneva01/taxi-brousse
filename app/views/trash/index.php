@@ -1,6 +1,7 @@
 <main class="container">
 	<h1>Corbeille</h1>
 	<p class="hint">Éléments supprimés par les employés. Restaurer les remet dans les listes ; « Supprimer définitivement » les efface de la base.</p>
+	<p class="hint">Restaurer un élément ne restaure pas ses données liées. Une réservation revient seulement si son client, ses trajets et ses places sont disponibles.</p>
 
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
 

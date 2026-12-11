@@ -24,7 +24,6 @@ class OrderModel
 		self::TERMINEE   => 'Terminée',
 	];
 
-	/** Colonnes triables : clé dans l'adresse => expression SQL (liste blanche). */
 	/** Transitions autorisées : action => statuts de départ et statut d'arrivée. */
 	public const TRANSITIONS = [
 		'confirmer' => ['de' => [self::EN_ATTENTE], 'vers' => self::CONFIRMEE],
@@ -32,6 +31,7 @@ class OrderModel
 		'annuler'   => ['de' => [self::EN_ATTENTE, self::CONFIRMEE], 'vers' => self::ANNULEE],
 	];
 
+	/** Colonnes triables : clé dans l'adresse => expression SQL (liste blanche). */
 	public const SORTABLE = [
 		'reference' => 'o.reference',
 		'client'    => 'c.nom COLLATE NOCASE, c.prenom COLLATE NOCASE',

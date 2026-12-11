@@ -44,8 +44,9 @@ class TrashController
 			return;
 		}
 
-		if ($model->restoreConflict($type, $id)) {
-			Flash::set('error', 'Restauration impossible : un trajet identique existe déjà.');
+		$problem = $model->restoreProblem($type, $id);
+		if ($problem !== null) {
+			Flash::set('error', 'Restauration impossible : ' . $problem);
 		} else {
 			$model->restore($type, $id);
 			Audit::log('corbeille.restauration', rtrim($type, 's'), $id, $item['label']);
