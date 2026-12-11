@@ -1,5 +1,5 @@
 <main class="container">
-	<p><a href="/reservations">&laquo; Retour aux réservations</a></p>
+	<?php $crumbs = ['Réservations' => \app\utils\Nav::back('/reservations'), $order['reference'] => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
 
@@ -73,6 +73,9 @@
 					</form>
 				<?php endif; ?>
 			<?php endforeach; ?>
+			<?php if ($can['supprimer']): ?>
+				<a href="/reservations/<?= (int) $order['id'] ?>/supprimer" class="btn btn-inline btn-danger">Supprimer</a>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 </main>

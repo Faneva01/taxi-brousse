@@ -1,5 +1,5 @@
 <main class="auth">
-	<form class="card" method="post" action="/login" novalidate data-loading="Connexion…">
+	<form class="card" method="post" action="/login" data-loading="Connexion…">
 		<h1>Taxi-brousse</h1>
 		<p class="subtitle">Connectez-vous pour continuer</p>
 

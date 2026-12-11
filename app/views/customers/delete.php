@@ -1,4 +1,5 @@
 <main class="container">
+	<?php $crumbs = ['Clients' => \app\utils\Nav::back('/clients'), $customer['nom'] . ' ' . ($customer['prenom'] ?? '') => '/clients/' . (int) $customer['id'], 'Supprimer' => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 	<form class="card card-wide" method="post" action="/clients/<?= (int) $customer['id'] ?>/supprimer" data-loading="Suppression…">
 		<h1>Supprimer ce client ?</h1>
 

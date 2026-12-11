@@ -119,6 +119,24 @@ class ProductModel
 		);
 	}
 
+	/** Nombre de réservations en cours (en attente ou confirmées) qui utilisent ce trajet. */
+	public function countActiveOrders(int $id): int
+	{
+		return (int) $this->db->fetchField(
+			'SELECT COUNT(DISTINCT o.id)
+			FROM order_lines l
+			JOIN orders o ON o.id = l.id_order
+			WHERE l.id_product = ? AND o.deleted_at IS NULL AND o.id_statut IN (1, 2)',
+			[$id]
+		);
+	}
+
+	/** Suppression logique : le trajet n'est plus proposé, l'historique des réservations reste. */
+	public function softDelete(int $id): void
+	{
+		$this->db->runQuery("UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL", [$id]);
+	}
+
 	/** Catégories disponibles pour la liste déroulante. */
 	public function categories(): array
 	{
