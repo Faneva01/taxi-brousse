@@ -1,7 +1,7 @@
 <?php $user = $_SESSION['user']; ?>
 <header class="topbar">
 	<nav class="menu">
-		<strong>Taxi-brousse</strong>
+		<a href="/" class="brand"><strong>Taxi<span>-</span>brousse</strong></a>
 		<a href="/">Tableau de bord</a>
 		<a href="/clients">Clients</a>
 		<a href="/trajets">Trajets</a>

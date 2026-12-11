@@ -51,7 +51,8 @@ $path = '/reservations';
 		<?php if ($found === 0): ?>
 			<?php $what = 'réservation'; include __DIR__ . '/../partials/no_results.php'; ?>
 		<?php else: ?>
-			<p class="results-count"><?= $found ?> résultat<?= $found > 1 ? 's' : '' ?></p>
+			<p class="results-count"><?= $found ?> résultat<?= $found > 1 ? 's' : '' ?>
+				· montant hors annulées : <strong><?= number_format($amount, 0, ',', ' ') ?> Ar</strong></p>
 			<table class="table">
 				<thead>
 					<tr>
