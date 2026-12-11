@@ -3,6 +3,8 @@
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\OrderController;
+use app\controllers\ProductController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -39,9 +41,33 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'update'])->addMiddleware($can('clients.modifier'));
 		$router->get('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'confirmDelete'])->addMiddleware($can('clients.supprimer'));
 		$router->post('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'delete'])->addMiddleware($can('clients.supprimer'));
+
+		// Trajets : lecture pour tous les employés, écriture pour gestionnaire / administrateur
+		$router->get('/trajets', [ProductController::class, 'index'])->addMiddleware($can('trajets.voir'));
+		$router->get('/trajets/nouveau', [ProductController::class, 'create'])->addMiddleware($can('trajets.creer'));
+		$router->post('/trajets', [ProductController::class, 'store'])->addMiddleware($can('trajets.creer'));
+		$router->get('/trajets/@id:[0-9]+', [ProductController::class, 'show'])->addMiddleware($can('trajets.voir'));
+		$router->get('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'edit'])->addMiddleware($can('trajets.modifier'));
+		$router->post('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'update'])->addMiddleware($can('trajets.modifier'));
+
+		// Réservations : le contrôleur vérifie en plus que la réservation appartient à l'utilisateur
+		$router->get('/reservations', [OrderController::class, 'index'])->addMiddleware($can('reservations.voir'));
+		$router->get('/reservations/nouveau', [OrderController::class, 'create'])->addMiddleware($can('reservations.creer'));
+		$router->post('/reservations', [OrderController::class, 'store'])->addMiddleware($can('reservations.creer'));
+		$router->get('/reservations/@id:[0-9]+', [OrderController::class, 'show'])->addMiddleware($can('reservations.voir'));
+		$router->get('/reservations/@id:[0-9]+/modifier', [OrderController::class, 'edit'])->addMiddleware($can('reservations.creer'));
+		$router->post('/reservations/@id:[0-9]+/modifier', [OrderController::class, 'update'])->addMiddleware($can('reservations.creer'));
+		$router->post('/reservations/@id:[0-9]+/statut', [OrderController::class, 'changeStatus'])->addMiddleware($can('reservations.voir'));
 	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);
+
+// Page 403 : action interdite pour le rôle ($app->forbidden() dans un middleware ou un contrôleur)
+$app->map('forbidden', function () use ($app) {
+	$app->render('errors/403', [], 'content');
+	$html = $app->view()->fetch('layouts/main', ['title' => 'Accès refusé']);
+	$app->halt(403, $html);
+});
 
 // Page 404 : adresse inexistante ou identifiant introuvable ($app->notFound() dans un contrôleur)
 $app->map('notFound', function () use ($app) {

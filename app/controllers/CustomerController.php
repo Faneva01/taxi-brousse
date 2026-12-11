@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\CustomerModel;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\ListQuery;
 use flight\Engine;
 
 class CustomerController
@@ -18,18 +19,21 @@ class CustomerController
 		$this->app = $app;
 	}
 
-	/** GET /clients?page=N */
+	/** GET /clients?q=...&tri=nom&ordre=asc&page=N */
 	public function index(): void
 	{
 		$model = $this->model();
-		$total = $model->count();
-		$pages = max(1, (int) ceil($total / self::PER_PAGE));
-		$page  = min($pages, max(1, (int) $this->app->request()->query->page));
+		$list  = new ListQuery($this->app->request()->query->getData(), CustomerModel::SORTABLE, 'nom');
+		$found = $model->countSearch($list);
+		$pages = max(1, (int) ceil($found / self::PER_PAGE));
+		$list->page = min($pages, $list->page);
 
 		$this->render('customers/index', 'Clients', [
-			'customers' => $model->paginate($page, self::PER_PAGE),
-			'total'     => $total,
-			'page'      => $page,
+			'customers' => $model->search($list, self::PER_PAGE),
+			'total'     => $model->count(),
+			'found'     => $found,
+			'list'      => $list,
+			'page'      => $list->page,
 			'pages'     => $pages,
 		]);
 	}

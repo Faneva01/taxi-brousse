@@ -1,7 +1,12 @@
+<?php
+use app\utils\Auth;
+
+$path = '/clients';
+?>
 <main class="container">
 	<div class="page-head">
 		<h1>Clients <small>(<?= $total ?>)</small></h1>
-		<?php if (\app\utils\Auth::can('clients.creer')): ?>
+		<?php if (Auth::can('clients.creer')): ?>
 			<a href="/clients/nouveau" class="btn btn-inline">+ Nouveau client</a>
 		<?php endif; ?>
 	</div>
@@ -14,47 +19,45 @@
 			<a href="/clients/nouveau" class="btn btn-inline">Ajouter le premier client</a>
 		</div>
 	<?php else: ?>
-		<table class="table">
-			<thead>
-				<tr>
-					<th>Nom</th>
-					<th>Prénom</th>
-					<th>Téléphone</th>
-					<th>Adresse</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ($customers as $c): ?>
+		<form class="filters" method="get" action="<?= $path ?>" role="search">
+			<div class="filter">
+				<label for="q">Rechercher</label>
+				<input type="search" id="q" name="q" value="<?= htmlspecialchars($list->q) ?>"
+					placeholder="Nom, prénom ou téléphone" data-search>
+			</div>
+			<input type="hidden" name="tri" value="<?= htmlspecialchars($list->sort) ?>">
+			<input type="hidden" name="ordre" value="<?= htmlspecialchars($list->dir) ?>">
+			<button type="submit" class="btn btn-inline btn-secondary">Rechercher</button>
+		</form>
+
+		<?php if ($found === 0): ?>
+			<?php $what = 'client'; include __DIR__ . '/../partials/no_results.php'; ?>
+		<?php else: ?>
+			<p class="results-count"><?= $found ?> résultat<?= $found > 1 ? 's' : '' ?></p>
+			<table class="table">
+				<thead>
 					<tr>
-						<td><?= htmlspecialchars($c['nom']) ?></td>
-						<td><?= htmlspecialchars($c['prenom'] ?? '') ?></td>
-						<td><?= htmlspecialchars($c['telephone']) ?></td>
-						<td><?= htmlspecialchars($c['adresse'] ?? '') ?></td>
-						<td class="actions"><a href="/clients/<?= (int) $c['id'] ?>">Voir</a></td>
+						<?= $list->th($path, 'nom', 'Nom') ?>
+						<?= $list->th($path, 'prenom', 'Prénom') ?>
+						<?= $list->th($path, 'telephone', 'Téléphone') ?>
+						<?= $list->th($path, 'adresse', 'Adresse') ?>
+						<th></th>
 					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					<?php foreach ($customers as $c): ?>
+						<tr>
+							<td><?= htmlspecialchars($c['nom']) ?></td>
+							<td><?= htmlspecialchars($c['prenom'] ?? '') ?></td>
+							<td><?= htmlspecialchars($c['telephone']) ?></td>
+							<td><?= htmlspecialchars($c['adresse'] ?? '') ?></td>
+							<td class="actions"><a href="/clients/<?= (int) $c['id'] ?>">Voir</a></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
 
-		<?php if ($pages > 1): ?>
-			<nav class="pagination" aria-label="Pagination">
-				<?php if ($page > 1): ?>
-					<a href="/clients?page=<?= $page - 1 ?>">&laquo; Précédent</a>
-				<?php endif; ?>
-
-				<?php for ($i = 1; $i <= $pages; $i++): ?>
-					<?php if ($i === $page): ?>
-						<span aria-current="page"><?= $i ?></span>
-					<?php else: ?>
-						<a href="/clients?page=<?= $i ?>"><?= $i ?></a>
-					<?php endif; ?>
-				<?php endfor; ?>
-
-				<?php if ($page < $pages): ?>
-					<a href="/clients?page=<?= $page + 1 ?>">Suivant &raquo;</a>
-				<?php endif; ?>
-			</nav>
+			<?php include __DIR__ . '/../partials/pagination.php'; ?>
 		<?php endif; ?>
 	<?php endif; ?>
 </main>

@@ -28,9 +28,7 @@ class RoleMiddleware
 		}
 
 		if (Auth::can($this->action) === false) {
-			$this->app->render('errors/403', [], 'content');
-			$html = $this->app->view()->fetch('layouts/main', ['title' => 'Accès refusé']);
-			$this->app->halt(403, $html);
+			$this->app->forbidden(); // page 403, définie dans routes.php
 		}
 	}
 }

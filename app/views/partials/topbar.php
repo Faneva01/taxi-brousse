@@ -4,6 +4,8 @@
 		<strong>Taxi-brousse</strong>
 		<a href="/">Tableau de bord</a>
 		<a href="/clients">Clients</a>
+		<a href="/trajets">Trajets</a>
+		<a href="/reservations">Réservations</a>
 	</nav>
 	<form method="post" action="/logout">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\app\utils\Csrf::token()) ?>">

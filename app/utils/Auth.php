@@ -18,12 +18,27 @@ class Auth
 		'clients.creer'     => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'clients.modifier'  => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'clients.supprimer' => [self::GESTIONNAIRE, self::ADMIN],
+		'trajets.voir'      => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
+		'trajets.creer'     => [self::GESTIONNAIRE, self::ADMIN],
+		'trajets.modifier'  => [self::GESTIONNAIRE, self::ADMIN],
+		// Réservations : chaque employé voit et modifie les siennes ; le gestionnaire voit tout
+		'reservations.voir'     => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
+		'reservations.creer'    => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
+		'reservations.toutes'   => [self::GESTIONNAIRE, self::ADMIN],
+		'reservations.terminer' => [self::GESTIONNAIRE, self::ADMIN],
+		'reservations.annuler'  => [self::GESTIONNAIRE, self::ADMIN],
 	];
 
 	/** Utilisateur connecté, ou null. */
 	public static function user(): ?array
 	{
 		return $_SESSION['user'] ?? null;
+	}
+
+	/** Identifiant de l'utilisateur connecté, ou null. */
+	public static function id(): ?int
+	{
+		return isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
 	}
 
 	/** Vrai si l'utilisateur connecté a le droit de faire cette action. Action inconnue = refusée. */
