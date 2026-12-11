@@ -376,3 +376,8 @@ details summary { cursor: pointer; font-weight: 600; color: #0b6e4f; min-height:
 /* Filtre venu d'une alerte */
 .chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; background: #e1effe; color: #1e429f; font-size: .9em; }
 .chip a { text-decoration: none; }
+
+/* Perte de connexion */
+.offline-banner { position: sticky; top: 0; z-index: 20; margin: 0; padding: 10px 16px; color: #723b13; background: #fdf6b2; border-bottom: 2px solid #c27803; }
+.net-error { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.net-error p { margin: 0; }

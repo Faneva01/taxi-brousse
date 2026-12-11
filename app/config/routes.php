@@ -24,6 +24,11 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($app) {
 
 	// Pages publiques
+	// Test du réseau avant un envoi (voir public/js/app.js)
+	$router->get('/ping', function () use ($app) {
+		$app->response()->header('Cache-Control', 'no-store');
+		$app->response()->status(204);
+	});
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);
 	$router->post('/logout', [AuthController::class, 'logout']);

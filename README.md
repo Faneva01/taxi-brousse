@@ -71,6 +71,7 @@ Mot de passe pour tous : `password123`
 - Préférences dans le profil : langue (français ou malagasy) et alertes affichées ou non, gardées sur le compte
 - Corbeille (administrateur) : restaurer ou supprimer définitivement. Une restauration ne ramène jamais les données liées
 - Administration (administrateur) : rôle des comptes, journal des actions sensibles (`/admin/journal`)
+- Perte de connexion : bandeau « Hors ligne », message et bouton « Réessayer » si l'envoi d'un formulaire échoue, saisie gardée, pas de doublon en réessayant
 
 | Rôle | Droits |
 |---|---|
@@ -91,12 +92,34 @@ Un compte dont l'adresse e-mail n'est pas vérifiée peut seulement consulter le
 1. **Corbeille** : supprimer un client puis une de ses réservations. Dans « Corbeille », restaurer la réservation : refusé, le client est encore supprimé. Restaurer le client, puis la réservation.
 2. **Alertes** : sur le tableau de bord, cliquer une alerte. La liste des réservations s'ouvre avec le bon filtre.
 3. **Langue** : dans « Mon profil », choisir « Malagasy ». Se déconnecter, se reconnecter depuis un autre navigateur : le menu est toujours en malagasy.
+4. **Perte de connexion** : ouvrir « Nouveau client », remplir le formulaire. Outils du navigateur (F12) → Réseau → « Hors ligne ». Cliquer « Enregistrer » : message, saisie gardée. Repasser en ligne, cliquer « Réessayer » : le client est créé une seule fois.
 
 Seuls le menu, le tableau de bord et le profil sont traduits. Les autres pages restent en français.
 
 Les heures de départ sont à l'heure de Madagascar (`Indian/Antananarivo`, dans `app/config/config.php`).
 
 Pour revenir aux données de départ : `php db/init.php --fresh`.
+
+## Tests
+
+`tests/droits.sh` appelle chaque page avec chaque rôle (anonyme, utilisateur, gestionnaire, administrateur) et vérifie le code HTTP. Il essaie aussi des actions interdites (POST forgés). Il ne modifie aucune donnée.
+
+```bash
+php db/init.php --fresh                 # base de démonstration
+php -S 127.0.0.1:8000 -t public         # dans un autre terminal
+bash tests/droits.sh
+```
+
+## Fonctions non terminées ou limitées
+
+| Fonction | État |
+|---|---|
+| Envoi des e-mails | Simulé : les messages sont écrits dans `app/log/mails.log`. Pas de vrai serveur d'envoi. |
+| Traduction | Partielle : menu, tableau de bord, profil et messages réseau. Les autres pages restent en français. Le malagasy est à relire. |
+| Mode hors ligne | Pas de consultation sans réseau (pas de service worker). On garde seulement la saisie et on réessaie. |
+| Protection contre les doublons | Seulement pour les créations (clients, trajets, réservations), et dans la même session. |
+| Tests automatisés | Seulement les droits (`tests/droits.sh`). Les parcours sont testés à la main. |
+| Comptes de démonstration | Mot de passe connu (`password123`) : à changer avant une vraie utilisation. |
 
 ## Organisation
 
@@ -112,3 +135,4 @@ Pour revenir aux données de départ : `php db/init.php --fresh`.
 | `docs/maquettes/` | Maquettes des écrans |
 | `docs/charte.md` | Charte graphique (couleurs, contraste, ton) |
 | `db/schema.md` | Schéma de la base |
+| `tests/` | Test des droits par rôle |

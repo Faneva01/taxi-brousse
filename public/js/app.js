@@ -1,40 +1,116 @@
-/** Chargement et blocage du double envoi. */
-document.addEventListener('submit', function (event) {
-	var form = event.target;
-	if (!form.matches('form[data-loading]')) {
-		return;
+/**
+ * Envoi des formulaires POST :
+ * 1. on teste le réseau (/ping) ;
+ * 2. réseau absent : message, saisie gardée, bouton « Réessayer » ;
+ * 3. réseau présent : envoi normal, bouton bloqué (pas de double clic).
+ */
+(function () {
+	var PING_TIMEOUT = 5000;   // ms
+
+	/** Vrai si le serveur répond. */
+	function ping() {
+		if (!navigator.onLine) {
+			return Promise.resolve(false);
+		}
+		var controller = new AbortController();
+		var timer = setTimeout(function () { controller.abort(); }, PING_TIMEOUT);
+
+		return fetch('/ping', { cache: 'no-store', signal: controller.signal })
+			.then(function (response) { return response.ok; })
+			.catch(function () { return false; })
+			.finally(function () { clearTimeout(timer); });
 	}
 
-	// Deuxième clic pendant l'envoi : on bloque
-	if (form.dataset.sending === '1') {
-		event.preventDefault();
-		return;
-	}
-	form.dataset.sending = '1';
-	form.setAttribute('aria-busy', 'true');
-
-	var button = form.querySelector('button[type="submit"]');
-	if (button) {
-		button.dataset.label = button.textContent;
-		button.textContent = form.dataset.loading;
-		button.classList.add('is-loading');
-		button.disabled = true;
-	}
-});
-
-// Retour arrière : débloquer le bouton
-window.addEventListener('pageshow', function () {
-	document.querySelectorAll('form[data-sending="1"]').forEach(function (form) {
-		delete form.dataset.sending;
-		form.removeAttribute('aria-busy');
-		var button = form.querySelector('button.is-loading');
-		if (button) {
+	function setLoading(form, on) {
+		var button = form.querySelector('button[type="submit"]');
+		if (on) {
+			form.dataset.sending = '1';
+			form.setAttribute('aria-busy', 'true');
+		} else {
+			delete form.dataset.sending;
+			form.removeAttribute('aria-busy');
+		}
+		if (!button) {
+			return;
+		}
+		if (on && form.dataset.loading) {
+			button.dataset.label = button.textContent;
+			button.textContent = form.dataset.loading;
+			button.classList.add('is-loading');
+		} else if (!on && button.classList.contains('is-loading')) {
 			button.textContent = button.dataset.label;
 			button.classList.remove('is-loading');
-			button.disabled = false;
+		}
+		button.disabled = on;
+	}
+
+	function showError(form) {
+		if (form.querySelector('.net-error')) {
+			form.querySelector('.net-error [data-retry]').focus();
+			return;
+		}
+		var template = document.getElementById('net-error-template');
+		form.insertAdjacentHTML('afterbegin', template.innerHTML);
+		form.querySelector('.net-error [data-retry]').focus();
+	}
+
+	function hideError(form) {
+		var box = form.querySelector('.net-error');
+		if (box) {
+			box.remove();
+		}
+	}
+
+	function trySend(form) {
+		setLoading(form, true);
+		ping().then(function (ok) {
+			if (!ok) {
+				setLoading(form, false);
+				showError(form);
+				return;
+			}
+			hideError(form);
+			form.submit();   // envoi réel (sans repasser par l'événement submit)
+		});
+	}
+
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (form.method.toLowerCase() !== 'post') {
+			return;
+		}
+		event.preventDefault();
+		if (form.dataset.sending === '1') {
+			return;   // double clic pendant l'envoi
+		}
+		trySend(form);
+	});
+
+	document.addEventListener('click', function (event) {
+		var button = event.target.closest('[data-retry]');
+		if (button) {
+			trySend(button.closest('form'));
 		}
 	});
-});
+
+	// Retour arrière : débloquer le bouton
+	window.addEventListener('pageshow', function () {
+		document.querySelectorAll('form[data-sending="1"]').forEach(function (form) {
+			setLoading(form, false);
+		});
+	});
+
+	// Bandeau en ligne / hors ligne
+	function updateBanner() {
+		var banner = document.getElementById('offline-banner');
+		if (banner) {
+			banner.hidden = navigator.onLine;
+		}
+	}
+	window.addEventListener('online', updateBanner);
+	window.addEventListener('offline', updateBanner);
+	document.addEventListener('DOMContentLoaded', updateBanner);
+})();
 
 /** Recherche lancée 300 ms après la dernière frappe. */
 (function () {

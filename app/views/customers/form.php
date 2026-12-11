@@ -29,6 +29,7 @@ $field = function (string $name, string $label, string $type = 'text', bool $req
 		<?php endif; ?>
 
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+		<input type="hidden" name="form_id" value="<?= \app\utils\FormToken::current() ?>">
 
 		<?php
 		// Mêmes règles que le serveur

@@ -46,6 +46,7 @@ $lineRow = function (string $index, array $line, ?string $error) use ($products)
 		<?php endif; ?>
 
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+		<input type="hidden" name="form_id" value="<?= \app\utils\FormToken::current() ?>">
 
 		<label for="id_customer">Client <span aria-hidden="true">*</span></label>
 		<select id="id_customer" name="id_customer" required <?= $err('id_customer') ? 'aria-invalid="true"' : '' ?>>

@@ -6,6 +6,7 @@ use app\models\ProductModel;
 use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\FormToken;
 use app\utils\ListQuery;
 use app\utils\Nav;
 use flight\Engine;
@@ -78,6 +79,15 @@ class ProductController
 			return;
 		}
 
+		// Même formulaire renvoyé (nouvel essai) : pas de doublon
+		$formId = $this->app->request()->data->form_id;
+		$done   = FormToken::doneUrl($formId);
+		if ($done !== null) {
+			Flash::set('success', 'Ce trajet était déjà enregistré : rien n\'a été créé en double.');
+			$this->app->redirect($done);
+			return;
+		}
+
 		$errors = $this->validate($data);
 		if ($errors !== []) {
 			$this->renderForm('Nouveau trajet', '/trajets', $data, $errors);
@@ -85,6 +95,7 @@ class ProductController
 		}
 
 		$id = $this->model()->create($data);
+		FormToken::markDone($formId, '/trajets/' . $id);
 		Flash::set('success', 'Trajet créé.');
 		$this->app->redirect('/trajets/' . $id);
 	}

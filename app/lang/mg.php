@@ -61,4 +61,11 @@ return [
 	'pref.enregistrer'    => 'Tehirizo ny safidy',
 	'pref.ok'             => 'Voatahiry ny safidy.',
 	'pref.erreur'         => 'Fiteny tsy fantatra.',
+
+	// Perte de connexion
+	'reseau.hors_ligne'      => 'Tsy misy tambajotra.',
+	'reseau.hors_ligne_aide' => 'Afaka manohy mameno ianao : tsy misy alefa raha tsy miverina ny tambajotra.',
+	'reseau.echec'           => 'Tsy misy tambajotra : tsy nisy nalefa.',
+	'reseau.echec_aide'      => 'Voatahiry ny nosoratanao. Andramo indray rehefa miverina ny tambajotra.',
+	'reseau.reessayer'       => 'Andramo indray',
 ];

@@ -61,4 +61,11 @@ return [
 	'pref.enregistrer'    => 'Enregistrer les préférences',
 	'pref.ok'             => 'Préférences enregistrées.',
 	'pref.erreur'         => 'Langue inconnue.',
+
+	// Perte de connexion
+	'reseau.hors_ligne'      => 'Hors ligne.',
+	'reseau.hors_ligne_aide' => 'Vous pouvez continuer à remplir : rien ne sera envoyé avant le retour du réseau.',
+	'reseau.echec'           => "Pas de connexion : rien n'a été envoyé.",
+	'reseau.echec_aide'      => 'Votre saisie est gardée. Réessayez quand le réseau revient.',
+	'reseau.reessayer'       => 'Réessayer',
 ];

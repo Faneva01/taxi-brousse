@@ -8,6 +8,7 @@ use app\utils\Auth;
 use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\FormToken;
 use app\utils\ListQuery;
 use app\utils\Nav;
 use flight\Engine;
@@ -94,6 +95,15 @@ class OrderController
 			return;
 		}
 
+		// Même formulaire renvoyé (nouvel essai) : pas de doublon
+		$formId = $this->app->request()->data->form_id;
+		$done   = FormToken::doneUrl($formId);
+		if ($done !== null) {
+			Flash::set('success', 'Cette réservation était déjà enregistrée : rien n\'a été créé en double.');
+			$this->app->redirect($done);
+			return;
+		}
+
 		[$errors, $lines] = $this->validate($data);
 		if ($errors !== []) {
 			$this->renderForm('Nouvelle réservation', '/reservations', $data, $errors);
@@ -101,6 +111,7 @@ class OrderController
 		}
 
 		$id = $this->model()->create((int) $data['id_customer'], Auth::id(), $data['date_depart'], $lines);
+		FormToken::markDone($formId, '/reservations/' . $id);
 		Flash::set('success', 'Réservation créée (en attente). Vérifiez-la puis confirmez-la.');
 		$this->app->redirect('/reservations/' . $id);
 	}
