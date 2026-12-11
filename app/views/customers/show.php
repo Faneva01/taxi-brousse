@@ -23,7 +23,12 @@
 		<dt>Créé le</dt><dd><?= htmlspecialchars($customer['created_at']) ?></dd>
 	</dl>
 
-	<h2>Réservations</h2>
+	<div class="page-head">
+		<h2>Réservations</h2>
+		<?php if (\app\utils\Auth::can('reservations.creer')): ?>
+			<a href="/reservations/nouveau?client=<?= (int) $customer['id'] ?>" class="btn btn-inline">+ Nouvelle réservation</a>
+		<?php endif; ?>
+	</div>
 
 	<?php if ($orders === []): ?>
 		<p class="empty">Ce client n'a encore aucune réservation.</p>
@@ -40,7 +45,7 @@
 			<tbody>
 				<?php foreach ($orders as $o): ?>
 					<tr>
-						<td><?= htmlspecialchars($o['reference']) ?></td>
+						<td><a href="/reservations/<?= (int) $o['id'] ?>"><?= htmlspecialchars($o['reference']) ?></a></td>
 						<td><?= htmlspecialchars($o['date_depart']) ?></td>
 						<td><?= htmlspecialchars($o['statut']) ?></td>
 						<td class="num"><?= number_format((int) $o['total'], 0, ',', ' ') ?></td>
