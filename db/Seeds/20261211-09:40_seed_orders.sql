@@ -15,3 +15,16 @@ INSERT OR IGNORE INTO order_lines (id_order, id_product, quantite, prix_unitaire
     (3, 4, 3, 30000),   -- TNR-TMM-STD
     (4, 6, 1, 40000),   -- TNR-MJN-STD
     (5, 7, 2, 90000);   -- TNR-TLE-VIP
+
+-- Historique des statuts (id fixe pour ne pas dupliquer)
+INSERT OR IGNORE INTO order_status_history (id, id_order, ancien_statut, nouveau_statut, id_user) VALUES
+    (1, 1, NULL, 1, 3),
+    (2, 1, 1, 2, 3),
+    (3, 2, NULL, 1, 3),
+    (4, 3, NULL, 1, 2),
+    (5, 3, 1, 2, 2),
+    (6, 4, NULL, 1, 3),
+    (7, 4, 1, 2, 3),
+    (8, 4, 2, 4, 2),
+    (9, 5, NULL, 1, 3),
+    (10, 5, 1, 3, 2);

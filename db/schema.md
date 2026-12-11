@@ -11,6 +11,7 @@
 | — (niveau 3) | `password_resets`, `password_reset_requests` | Mot de passe oublié : jetons et limite des demandes |
 | — (niveau 3) | `email_verifications` | Liens de vérification d'adresse (inscription, changement d'adresse) |
 | AuditLog | `audit_logs` | Journal des actions sensibles |
+| — (niveau 3) | `order_status_history` | Historique des changements de statut |
 
 ```mermaid
 erDiagram
@@ -23,6 +24,7 @@ erDiagram
     order_status ||--o{ orders : "qualifie"
     users ||--o{ password_resets : "demande"
     users ||--o{ email_verifications : "confirme"
+    orders ||--o{ order_status_history : "historique"
 
     roles {
         INTEGER id PK
@@ -98,6 +100,14 @@ erDiagram
         TEXT ip
         TEXT created_at
     }
+    order_status_history {
+        INTEGER id PK
+        INTEGER id_order FK
+        INTEGER ancien_statut FK "NULL = création"
+        INTEGER nouveau_statut FK
+        INTEGER id_user FK
+        TEXT created_at
+    }
     email_verifications {
         INTEGER id PK
         INTEGER id_user FK
@@ -142,3 +152,4 @@ erDiagram
 - **Changement d'adresse e-mail en deux temps** : la nouvelle adresse est gardée dans `email_verifications`. `users.email` ne change qu'au clic sur le lien. L'ancienne adresse reste donc utilisable jusque-là.
 - **`audit_logs` sans clé étrangère** : le journal garde la trace d'une action même si le compte de l'auteur est effacé ensuite. `user_label` garde le nom et l'email au moment de l'action.
 - **Table `migrations`** (créée par `db/init.php`) : liste des migrations déjà appliquées. Une migration n'est jamais relancée, ce qui permet les `ALTER TABLE`.
+- **Historique des statuts** : une ligne par changement (ancien statut, nouveau, qui, quand), écrite dans la même transaction que le changement. Elle est supprimée avec sa réservation (`ON DELETE CASCADE`).

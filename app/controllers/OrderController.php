@@ -61,6 +61,7 @@ class OrderController
 		$this->render('orders/show', $order['reference'], [
 			'order'      => $order,
 			'lines'      => $this->model()->lines($id),
+			'history'    => $this->model()->history($id),
 			'can'        => $this->permissions($order),
 			'csrf_token' => Csrf::token(),
 		]);
@@ -158,15 +159,15 @@ class OrderController
 			return;
 		}
 
-		$can     = $this->permissions($order);
-		$actions = [
-			'confirmer' => [OrderModel::CONFIRMEE, 'Réservation confirmée.'],
-			'terminer'  => [OrderModel::TERMINEE, 'Réservation marquée comme terminée.'],
-			'annuler'   => [OrderModel::ANNULEE, 'Réservation annulée.'],
+		$messages = [
+			'confirmer' => 'Réservation confirmée.',
+			'terminer'  => 'Réservation marquée comme terminée.',
+			'annuler'   => 'Réservation annulée.',
 		];
 		$action = (string) $post->action;
 
-		if (!isset($actions[$action]) || $can[$action] !== true) {
+		// Transition inconnue, interdite pour ce statut ou pour ce rôle : refus
+		if (!isset(OrderModel::TRANSITIONS[$action]) || $this->permissions($order)[$action] !== true) {
 			$this->app->forbidden();
 			return;
 		}
@@ -177,8 +178,13 @@ class OrderController
 			return;
 		}
 
-		$this->model()->setStatus($id, $actions[$action][0]);
-		Flash::set('success', $actions[$action][1]);
+		$from = (int) $order['id_statut'];
+		$to   = OrderModel::TRANSITIONS[$action]['vers'];
+		if ($this->model()->setStatus($id, $from, $to, (int) Auth::id())) {
+			Flash::set('success', $messages[$action]);
+		} else {
+			Flash::set('error', 'Le statut a été modifié entre-temps. Vérifiez la réservation.');
+		}
 		$this->app->redirect('/reservations/' . $id);
 	}
 
@@ -246,12 +252,13 @@ class OrderController
 		// Compte non vérifié : lecture seule
 		$mine   = ((int) $order['id_user'] === Auth::id() || Auth::can('reservations.toutes')) && Auth::verified();
 		$status = (int) $order['id_statut'];
+		$from   = fn (string $action) => in_array($status, OrderModel::TRANSITIONS[$action]['de'], true);
 
 		return [
 			'modifier'  => $mine && $status === OrderModel::EN_ATTENTE,
-			'confirmer' => $mine && $status === OrderModel::EN_ATTENTE,
-			'terminer'  => Auth::can('reservations.terminer') && $status === OrderModel::CONFIRMEE,
-			'annuler'   => Auth::can('reservations.annuler') && in_array($status, [OrderModel::EN_ATTENTE, OrderModel::CONFIRMEE], true),
+			'confirmer' => $mine && $from('confirmer'),
+			'terminer'  => Auth::can('reservations.terminer') && $from('terminer'),
+			'annuler'   => Auth::can('reservations.annuler') && $from('annuler'),
 			'supprimer' => Auth::can('reservations.supprimer') && $status === OrderModel::ANNULEE,
 		];
 	}

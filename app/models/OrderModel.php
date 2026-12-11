@@ -25,6 +25,13 @@ class OrderModel
 	];
 
 	/** Colonnes triables : clé dans l'adresse => expression SQL (liste blanche). */
+	/** Transitions autorisées : action => statuts de départ et statut d'arrivée. */
+	public const TRANSITIONS = [
+		'confirmer' => ['de' => [self::EN_ATTENTE], 'vers' => self::CONFIRMEE],
+		'terminer'  => ['de' => [self::CONFIRMEE], 'vers' => self::TERMINEE],
+		'annuler'   => ['de' => [self::EN_ATTENTE, self::CONFIRMEE], 'vers' => self::ANNULEE],
+	];
+
 	public const SORTABLE = [
 		'reference' => 'o.reference',
 		'client'    => 'c.nom COLLATE NOCASE, c.prenom COLLATE NOCASE',
@@ -223,6 +230,7 @@ class OrderModel
 			);
 			$id = (int) $this->db->lastInsertId();
 			$this->insertLines($id, $lines, []);
+			$this->addHistory($id, null, self::EN_ATTENTE, $userId);
 			$this->db->commit();
 		} catch (\Throwable $e) {
 			$this->db->rollBack();
@@ -261,11 +269,47 @@ class OrderModel
 		$this->db->runQuery("UPDATE orders SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL", [$id]);
 	}
 
-	public function setStatus(int $id, int $status): void
+	/**
+	 * Change le statut et l'ajoute à l'historique.
+	 * Retourne false si le statut a changé entre-temps.
+	 */
+	public function setStatus(int $id, int $from, int $to, int $userId): bool
+	{
+		$this->db->beginTransaction();
+		$changed = $this->db->runQuery(
+			"UPDATE orders SET id_statut = ?, updated_at = datetime('now') WHERE id = ? AND id_statut = ? AND deleted_at IS NULL",
+			[$to, $id, $from]
+		)->rowCount();
+
+		if ($changed !== 1) {
+			$this->db->rollBack();
+			return false;
+		}
+
+		$this->addHistory($id, $from, $to, $userId);
+		$this->db->commit();
+
+		return true;
+	}
+
+	/** Historique des statuts, du plus ancien au plus récent. */
+	public function history(int $id): array
+	{
+		return $this->db->fetchAll(
+			"SELECT h.ancien_statut, h.nouveau_statut, h.created_at, u.prenom || ' ' || u.nom AS auteur
+			FROM order_status_history h
+			JOIN users u ON u.id = h.id_user
+			WHERE h.id_order = ?
+			ORDER BY h.created_at, h.id",
+			[$id]
+		);
+	}
+
+	private function addHistory(int $orderId, ?int $from, int $to, int $userId): void
 	{
 		$this->db->runQuery(
-			"UPDATE orders SET id_statut = ?, updated_at = datetime('now') WHERE id = ? AND deleted_at IS NULL",
-			[$status, $id]
+			'INSERT INTO order_status_history (id_order, ancien_statut, nouveau_statut, id_user) VALUES (?, ?, ?, ?)',
+			[$orderId, $from, $to, $userId]
 		);
 	}
 
