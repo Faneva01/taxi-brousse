@@ -6,6 +6,7 @@
 		<a href="/clients">Clients</a>
 		<a href="/trajets">Trajets</a>
 		<a href="/reservations">Réservations</a>
+		<?php if (\app\utils\Auth::can('corbeille')): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
 	</nav>
 	<form method="post" action="/logout">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\app\utils\Csrf::token()) ?>">

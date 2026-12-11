@@ -265,6 +265,12 @@ class OrderModel
 		}
 	}
 
+	/** Suppression logique (réservée aux réservations annulées, vérifié par le contrôleur). */
+	public function softDelete(int $id): void
+	{
+		$this->db->runQuery("UPDATE orders SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL", [$id]);
+	}
+
 	public function setStatus(int $id, int $status): void
 	{
 		$this->db->runQuery(

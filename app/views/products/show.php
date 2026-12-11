@@ -12,9 +12,14 @@ $duree = $product['duree_minutes'] === null
 
 	<div class="page-head">
 		<h1><?= htmlspecialchars($product['ville_depart'] . ' → ' . $product['ville_arrivee']) ?></h1>
-		<?php if (Auth::can('trajets.modifier')): ?>
-			<a href="/trajets/<?= (int) $product['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
-		<?php endif; ?>
+		<div>
+			<?php if (Auth::can('trajets.modifier')): ?>
+				<a href="/trajets/<?= (int) $product['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
+			<?php endif; ?>
+			<?php if (Auth::can('trajets.supprimer')): ?>
+				<a href="/trajets/<?= (int) $product['id'] ?>/supprimer" class="btn btn-inline btn-danger">Supprimer</a>
+			<?php endif; ?>
+		</div>
 	</div>
 
 	<dl class="details">

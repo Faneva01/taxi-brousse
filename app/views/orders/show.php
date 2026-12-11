@@ -73,6 +73,9 @@
 					</form>
 				<?php endif; ?>
 			<?php endforeach; ?>
+			<?php if ($can['supprimer']): ?>
+				<a href="/reservations/<?= (int) $order['id'] ?>/supprimer" class="btn btn-inline btn-danger">Supprimer</a>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 </main>

@@ -183,6 +183,54 @@ class OrderController
 		$this->app->redirect('/reservations/' . $id);
 	}
 
+	/** GET /reservations/@id/supprimer : confirmation (seulement pour une réservation annulée) */
+	public function confirmDelete(int $id): void
+	{
+		$order = $this->findOrFail($id);
+		if ($order === null) {
+			return;
+		}
+
+		$cancelled = (int) $order['id_statut'] === OrderModel::ANNULEE;
+
+		$this->render('confirm', 'Supprimer la réservation', [
+			'heading'    => 'Supprimer cette réservation ?',
+			'message'    => 'Vous allez supprimer la réservation <strong>' . htmlspecialchars($order['reference']) . '</strong> de '
+				. htmlspecialchars($order['client_nom'] . ' ' . ($order['client_prenom'] ?? '')) . '. Elle disparaîtra des listes.',
+			'warning'    => $cancelled ? null : "Seule une réservation annulée peut être supprimée. Annulez-la d'abord.",
+			'blocked'    => !$cancelled,
+			'action'     => "/reservations/$id/supprimer",
+			'cancelUrl'  => "/reservations/$id",
+			'button'     => 'Oui, supprimer',
+			'csrf_token' => Csrf::token(),
+		]);
+	}
+
+	/** POST /reservations/@id/supprimer : suppression logique */
+	public function delete(int $id): void
+	{
+		$order = $this->findOrFail($id);
+		if ($order === null) {
+			return;
+		}
+
+		if (Csrf::isValid($this->app->request()->data->csrf_token) === false) {
+			Flash::set('error', 'Session expirée, veuillez réessayer.');
+			$this->app->redirect("/reservations/$id/supprimer");
+			return;
+		}
+
+		if ((int) $order['id_statut'] !== OrderModel::ANNULEE) {
+			Flash::set('error', "Seule une réservation annulée peut être supprimée.");
+			$this->app->redirect("/reservations/$id");
+			return;
+		}
+
+		$this->model()->softDelete($id);
+		Flash::set('success', 'Réservation supprimée. Un administrateur peut la restaurer depuis la corbeille.');
+		$this->app->redirect('/reservations');
+	}
+
 	// ---------------------------------------------------------------- Droits
 
 	/** Identifiant à utiliser pour filtrer : null si l'utilisateur voit toutes les réservations. */
@@ -202,6 +250,7 @@ class OrderController
 			'confirmer' => $mine && $status === OrderModel::EN_ATTENTE,
 			'terminer'  => Auth::can('reservations.terminer') && $status === OrderModel::CONFIRMEE,
 			'annuler'   => Auth::can('reservations.annuler') && in_array($status, [OrderModel::EN_ATTENTE, OrderModel::CONFIRMEE], true),
+			'supprimer' => Auth::can('reservations.supprimer') && $status === OrderModel::ANNULEE,
 		];
 	}
 

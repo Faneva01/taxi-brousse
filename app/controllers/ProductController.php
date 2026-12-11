@@ -124,6 +124,57 @@ class ProductController
 		$this->app->redirect('/trajets/' . $id);
 	}
 
+	/** GET /trajets/@id/supprimer : confirmation (refusée si le trajet est dans une réservation en cours) */
+	public function confirmDelete(int $id): void
+	{
+		$product = $this->findOr404($id);
+		if ($product === null) {
+			return;
+		}
+
+		$active  = $this->model()->countActiveOrders($id);
+		$label   = $product['ville_depart'] . ' → ' . $product['ville_arrivee'] . ' (' . $product['code'] . ')';
+
+		$this->render('confirm', 'Supprimer le trajet', [
+			'heading'    => 'Supprimer ce trajet ?',
+			'message'    => 'Vous allez supprimer le trajet <strong>' . htmlspecialchars($label) . '</strong>. '
+				. 'Il ne sera plus proposé ; les anciennes réservations le garderont dans leur historique.',
+			'warning'    => $active > 0
+				? "Ce trajet est utilisé par $active réservation(s) en attente ou confirmée(s). Annulez-les ou terminez-les d'abord."
+				: null,
+			'blocked'    => $active > 0,
+			'action'     => "/trajets/$id/supprimer",
+			'cancelUrl'  => "/trajets/$id",
+			'button'     => 'Oui, supprimer',
+			'csrf_token' => Csrf::token(),
+		]);
+	}
+
+	/** POST /trajets/@id/supprimer : suppression logique */
+	public function delete(int $id): void
+	{
+		if ($this->findOr404($id) === null) {
+			return;
+		}
+
+		if (Csrf::isValid($this->app->request()->data->csrf_token) === false) {
+			Flash::set('error', 'Session expirée, veuillez réessayer.');
+			$this->app->redirect("/trajets/$id/supprimer");
+			return;
+		}
+
+		// Vérifié de nouveau ici : la page de confirmation peut être contournée
+		if ($this->model()->countActiveOrders($id) > 0) {
+			Flash::set('error', 'Ce trajet est utilisé par des réservations en cours : suppression refusée.');
+			$this->app->redirect("/trajets/$id");
+			return;
+		}
+
+		$this->model()->softDelete($id);
+		Flash::set('success', 'Trajet supprimé. Un administrateur peut le restaurer depuis la corbeille.');
+		$this->app->redirect('/trajets');
+	}
+
 	// ----------------------------------------------------------------
 
 	private function model(): ProductModel

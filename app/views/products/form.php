@@ -20,7 +20,7 @@ $catError = $errors['id_categorie'] ?? null;
 <main class="container">
 	<p><a href="/trajets">&laquo; Retour à la liste</a></p>
 
-	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" novalidate data-loading="Enregistrement…">
+	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>
 
 		<?php if (isset($errors['_'])): ?>

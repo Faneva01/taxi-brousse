@@ -21,12 +21,16 @@ class Auth
 		'trajets.voir'      => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'trajets.creer'     => [self::GESTIONNAIRE, self::ADMIN],
 		'trajets.modifier'  => [self::GESTIONNAIRE, self::ADMIN],
+		'trajets.supprimer' => [self::GESTIONNAIRE, self::ADMIN],
 		// Réservations : chaque employé voit et modifie les siennes ; le gestionnaire voit tout
 		'reservations.voir'     => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'reservations.creer'    => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'reservations.toutes'   => [self::GESTIONNAIRE, self::ADMIN],
 		'reservations.terminer' => [self::GESTIONNAIRE, self::ADMIN],
 		'reservations.annuler'  => [self::GESTIONNAIRE, self::ADMIN],
+		'reservations.supprimer' => [self::GESTIONNAIRE, self::ADMIN],
+		// Corbeille : restauration et suppression définitive
+		'corbeille'             => [self::ADMIN],
 	];
 
 	/** Utilisateur connecté, ou null. */

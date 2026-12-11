@@ -279,3 +279,8 @@ input[type="search"], input[type="date"], input[type="datetime-local"] {
 .order-line .field-error { flex-basis: 100%; margin-top: -4px; }
 .order-line label { margin: 0 0 6px; }
 .status-actions form { margin: 0; }
+
+/* Corbeille */
+.trash-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.trash-actions form { margin: 0; }
+h2 small { color: #52606d; font-weight: 400; }

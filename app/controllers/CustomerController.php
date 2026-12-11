@@ -214,7 +214,7 @@ class CustomerController
 			}
 		}
 
-		if ($data['email'] !== null && filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+		if ($data['email'] !== null && (mb_strlen($data['email']) > 254 || filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false)) {
 			$errors['email'] = 'Adresse email invalide.';
 		}
 
