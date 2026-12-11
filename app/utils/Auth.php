@@ -78,6 +78,9 @@ class Auth
 			'email'    => $user['email'],
 			'role'     => $user['role'],
 			'verified' => $user['email_verified_at'] !== null,
+			// Préférences (absentes à la connexion : relues à la page suivante)
+			'langue'        => $user['langue'] ?? Lang::DEFAUT,
+			'notifications' => (bool) ($user['notifications'] ?? true),
 		];
 	}
 }

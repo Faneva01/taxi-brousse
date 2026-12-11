@@ -6,6 +6,7 @@ use app\models\DashboardModel;
 use app\models\OrderModel;
 use app\utils\Auth;
 use app\utils\Flash;
+use app\utils\Lang;
 use flight\Engine;
 
 /** Tableau de bord : indicateurs sur une période. */
@@ -44,6 +45,7 @@ class DashboardController
 
 		$userId = Auth::can('reservations.toutes') ? null : Auth::id();
 		$model  = new DashboardModel($this->app->db());
+		$notify = !empty($_SESSION['user']['notifications']);
 
 		$this->app->render('dashboard', [
 			'user'    => $_SESSION['user'],
@@ -56,8 +58,11 @@ class DashboardController
 			'summary' => $model->summary($from, $to, $userId),
 			'ofToday' => $model->today($today, $userId),
 			'days'    => $model->perDay($from, $to, $userId),
+			// Alertes : seulement si le compte garde les notifications
+			'lowStock' => $notify ? $model->lowStock(date('Y-m-d H:i'), $today) : [],
+			'late'     => $notify ? $model->late(date('Y-m-d H:i'), $userId) : 0,
 		], 'content');
 
-		$this->app->render('layouts/main', ['title' => 'Tableau de bord']);
+		$this->app->render('layouts/main', ['title' => Lang::t('menu.tableau')]);
 	}
 }

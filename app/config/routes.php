@@ -47,6 +47,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/profil', [ProfileController::class, 'index']);
 		$router->post('/profil', [ProfileController::class, 'updateProfile']);
 		$router->post('/profil/mot-de-passe', [ProfileController::class, 'updatePassword']);
+		$router->post('/profil/preferences', [ProfileController::class, 'updatePreferences']);
 		$router->post('/profil/verification', [EmailVerificationController::class, 'resend']);
 		$router->post('/profil/email/annuler', [EmailVerificationController::class, 'cancelChange']);
 

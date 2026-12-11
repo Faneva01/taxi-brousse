@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\OrderModel;
+use app\models\ProductModel;
 use app\utils\Auth;
 use app\utils\Audit;
 use app\utils\Csrf;
@@ -27,7 +28,7 @@ class OrderController
 		$this->app = $app;
 	}
 
-	/** GET /reservations?q=...&statut=1&du=AAAA-MM-JJ&au=AAAA-MM-JJ&tri=depart&ordre=desc&page=N */
+	/** GET /reservations?q=...&statut=1&du=AAAA-MM-JJ&au=AAAA-MM-JJ&retard=1&trajet=ID&tri=depart&ordre=desc&page=N */
 	public function index(): void
 	{
 		$model  = $this->model();
@@ -37,6 +38,9 @@ class OrderController
 		$pages  = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
 		Nav::remember('/reservations', $this->app->request()->url);
+		$trajet = ctype_digit((string) $list->filter('trajet'))
+			? (new ProductModel($this->app->db()))->find((int) $list->filter('trajet'))
+			: null;
 
 		$this->render('orders/index', 'Réservations', [
 			'orders' => $model->search($list, self::PER_PAGE, $userId),
@@ -47,6 +51,7 @@ class OrderController
 			'page'   => $list->page,
 			'pages'  => $pages,
 			'mine'   => $userId !== null,
+			'trajetCode' => $trajet['code'] ?? null,
 		]);
 	}
 

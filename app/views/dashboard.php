@@ -1,6 +1,7 @@
 <?php
 /** Tableau de bord : indicateurs et graphique SVG. */
 use app\models\OrderModel;
+use app\utils\Lang;
 
 $money  = fn (int $n) => number_format($n, 0, ',', ' ') . ' Ar';
 $period = ['du' => $from, 'au' => $to];
@@ -20,9 +21,9 @@ $labelEvery = (int) ceil($n / 10);                        // 10 dates max
 ?>
 <main class="container">
 	<div class="page-head">
-		<h1>Tableau de bord <?php if ($mine): ?><small>(mes réservations)</small><?php endif; ?></h1>
+		<h1><?= Lang::t('menu.tableau') ?> <?php if ($mine): ?><small><?= Lang::t('tb.mes') ?></small><?php endif; ?></h1>
 		<?php if (\app\utils\Auth::can('reservations.creer')): ?>
-			<a href="/reservations/nouveau" class="btn btn-inline">+ Nouvelle réservation</a>
+			<a href="/reservations/nouveau" class="btn btn-inline"><?= Lang::t('tb.nouvelle') ?></a>
 		<?php endif; ?>
 	</div>
 
@@ -31,48 +32,70 @@ $labelEvery = (int) ceil($n / 10);                        // 10 dates max
 		<p class="alert alert-warning" role="status"><strong>Attention :</strong> <?= htmlspecialchars($error) ?></p>
 	<?php endif; ?>
 
+	<?php if ($late > 0 || $lowStock !== []): ?>
+		<section class="alerts" aria-label="Alertes">
+			<h2 class="visually-hidden"><?= Lang::t('alerte.titre') ?></h2>
+			<?php if ($late > 0): ?>
+				<p class="alert alert-danger">
+					<span class="alert-icon" aria-hidden="true">⏰</span>
+					<span><strong><?= Lang::t('alerte.retard') ?></strong> <?= $late > 1 ? Lang::t('alerte.retard.plus', $late) : Lang::t('alerte.retard.un') ?>
+					<a href="/reservations?retard=1"><?= Lang::t('alerte.voir_liste') ?></a></span>
+				</p>
+			<?php endif; ?>
+			<?php foreach ($lowStock as $s): $day = substr($s['date_depart'], 0, 10); $left = (int) $s['restantes']; ?>
+				<p class="alert alert-warning">
+					<span class="alert-icon" aria-hidden="true">⚠</span>
+					<span><strong><?= Lang::t('alerte.stock') ?></strong> <?= htmlspecialchars($s['ville_depart'] . ' → ' . $s['ville_arrivee']) ?>
+					(<?= htmlspecialchars($s['code']) ?>), <?= Lang::t('alerte.depart', (new DateTime($s['date_depart']))->format('d/m H:i')) ?> :
+					<?= $left <= 0 ? Lang::t('alerte.complet') : ($left === 1 ? Lang::t('alerte.place') : Lang::t('alerte.places', $left)) ?>.
+					<a href="/reservations?<?= htmlspecialchars(http_build_query(['trajet' => $s['id'], 'du' => $day, 'au' => $day])) ?>"><?= Lang::t('alerte.voir_resa') ?></a></span>
+				</p>
+			<?php endforeach; ?>
+		</section>
+	<?php endif; ?>
+
 	<form class="filters" method="get" action="/" aria-label="Période">
 		<div class="filter">
-			<label for="du">Départs du</label>
+			<label for="du"><?= Lang::t('tb.du') ?></label>
 			<input type="date" id="du" name="du" value="<?= htmlspecialchars($from) ?>" required>
 		</div>
 		<div class="filter">
-			<label for="au">au</label>
+			<label for="au"><?= Lang::t('tb.au') ?></label>
 			<input type="date" id="au" name="au" value="<?= htmlspecialchars($to) ?>" required>
 		</div>
-		<button type="submit" class="btn btn-inline">Afficher</button>
-		<a class="btn btn-inline btn-secondary" href="/?du=<?= date('Y-m-01') ?>&amp;au=<?= date('Y-m-t') ?>">Ce mois-ci</a>
+		<button type="submit" class="btn btn-inline"><?= Lang::t('tb.afficher') ?></button>
+		<a class="btn btn-inline btn-secondary" href="/?du=<?= date('Y-m-01') ?>&amp;au=<?= date('Y-m-t') ?>"><?= Lang::t('tb.mois') ?></a>
 	</form>
 
 	<section class="stats" aria-label="Indicateurs">
 		<a class="stat" href="/reservations?<?= http_build_query(['du' => $today, 'au' => $today]) ?>">
-			<span class="stat-label">Départs aujourd'hui</span>
+			<span class="stat-label"><?= Lang::t('tb.aujourdhui') ?></span>
 			<strong class="stat-value"><?= $ofToday ?></strong>
-			<span class="stat-hint">hors annulées · <?= $fr($today) ?></span>
+			<span class="stat-hint"><?= Lang::t('tb.hors_annul') ?> · <?= $fr($today) ?></span>
 		</a>
 		<a class="stat" href="<?= htmlspecialchars($link()) ?>">
-			<span class="stat-label">Réservations de la période</span>
+			<span class="stat-label"><?= Lang::t('tb.periode') ?></span>
 			<strong class="stat-value"><?= $summary['reservations'] ?></strong>
-			<span class="stat-hint">tous statuts</span>
+			<span class="stat-hint"><?= Lang::t('tb.tous_statuts') ?></span>
 		</a>
 		<a class="stat" href="<?= htmlspecialchars($link()) ?>">
-			<span class="stat-label">Chiffre d'affaires</span>
+			<span class="stat-label"><?= Lang::t('tb.ca') ?></span>
 			<strong class="stat-value"><?= $money($summary['chiffre_affaires']) ?></strong>
-			<span class="stat-hint">hors annulées</span>
+			<span class="stat-hint"><?= Lang::t('tb.hors_annul') ?></span>
 		</a>
 		<a class="stat" href="<?= htmlspecialchars($link(['statut' => OrderModel::EN_ATTENTE])) ?>">
-			<span class="stat-label">En attente</span>
+			<span class="stat-label"><?= Lang::t('tb.attente') ?></span>
 			<strong class="stat-value"><?= $summary['en_attente'] ?></strong>
-			<span class="stat-hint">à confirmer</span>
+			<span class="stat-hint"><?= Lang::t('tb.a_confirmer') ?></span>
 		</a>
 	</section>
 
 	<section class="card chart-card">
-		<h2>Chiffre d'affaires par jour de départ</h2>
-		<p class="hint">Du <?= $fr($from) ?> au <?= $fr($to) ?>, réservations annulées exclues.</p>
+		<h2><?= Lang::t('tb.graphique') ?></h2>
+		<p class="hint"><?= Lang::t('tb.graph_aide', $fr($from), $fr($to)) ?></p>
 
 		<?php if ($summary['chiffre_affaires'] === 0): ?>
-			<p class="empty">Aucune réservation sur cette période. Choisissez d'autres dates.</p>
+			<p class="empty"><?= Lang::t('tb.vide') ?></p>
 		<?php else: ?>
 			<svg class="chart" viewBox="0 0 <?= $w ?> <?= $h ?>" role="img"
 				aria-label="Barres du chiffre d'affaires par jour, maximum <?= $money($max) ?>. Détail dans le tableau ci-dessous.">
@@ -94,9 +117,9 @@ $labelEvery = (int) ceil($n / 10);                        // 10 dates max
 			</svg>
 
 			<details>
-				<summary>Voir les chiffres en tableau</summary>
+				<summary><?= Lang::t('tb.tableau') ?></summary>
 				<table class="table">
-					<thead><tr><th>Jour de départ</th><th class="num">Réservations</th><th class="num">Montant</th></tr></thead>
+					<thead><tr><th><?= Lang::t('tb.jour') ?></th><th class="num"><?= Lang::t('menu.reservations') ?></th><th class="num"><?= Lang::t('tb.montant') ?></th></tr></thead>
 					<tbody>
 						<?php foreach ($days as $day => $d): if ($d['reservations'] === 0) continue; ?>
 							<tr><td><?= $fr($day) ?></td><td class="num"><?= $d['reservations'] ?></td><td class="num"><?= $money($d['montant']) ?></td></tr>

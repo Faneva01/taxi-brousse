@@ -41,7 +41,7 @@ class OrderModel
 		'creation'  => 'o.created_at',
 	];
 
-	public const FILTERS = ['statut', 'du', 'au'];
+	public const FILTERS = ['statut', 'du', 'au', 'retard', 'trajet'];
 
 	private PdoWrapper $db;
 
@@ -135,6 +135,16 @@ class OrderModel
 		if (self::isDate($list->filter('au'))) {
 			$where   .= ' AND o.date_depart < date(?, \'+1 day\')';
 			$params[] = $list->filter('au');
+		}
+		// Alerte retard : départ passé, ni terminée ni annulée
+		if ($list->filter('retard') === '1') {
+			$where   .= ' AND o.id_statut IN (?, ?) AND o.date_depart < ?';
+			array_push($params, self::EN_ATTENTE, self::CONFIRMEE, date('Y-m-d H:i'));
+		}
+		// Alerte stock bas : réservations qui contiennent ce trajet
+		if (ctype_digit((string) $list->filter('trajet'))) {
+			$where   .= ' AND o.id IN (SELECT id_order FROM order_lines WHERE id_product = ?)';
+			$params[] = (int) $list->filter('trajet');
 		}
 
 		return [$where, $params];

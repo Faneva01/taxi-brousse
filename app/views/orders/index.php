@@ -45,6 +45,13 @@ $path = '/reservations';
 				<label for="au">au</label>
 				<input type="date" id="au" name="au" value="<?= htmlspecialchars((string) $list->filter('au')) ?>" data-autosubmit>
 			</div>
+			<?php foreach (['retard' => 'En retard', 'trajet' => 'Un trajet'] as $key => $label): ?>
+				<?php if ($list->filter($key) !== null): ?>
+					<input type="hidden" name="<?= $key ?>" value="<?= htmlspecialchars($list->filter($key)) ?>">
+					<span class="chip">Filtre d'alerte : <?= $key === 'trajet' && $trajetCode !== null ? htmlspecialchars($trajetCode) : $label ?>
+						<a href="<?= htmlspecialchars($list->url($path, [$key => null, 'page' => null])) ?>" aria-label="Retirer ce filtre">✕</a></span>
+				<?php endif; ?>
+			<?php endforeach; ?>
 			<input type="hidden" name="tri" value="<?= htmlspecialchars($list->sort) ?>">
 			<input type="hidden" name="ordre" value="<?= htmlspecialchars($list->dir) ?>">
 			<button type="submit" class="btn btn-inline btn-secondary">Filtrer</button>

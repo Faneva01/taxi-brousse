@@ -45,18 +45,29 @@ class UserModel
 		return (int) $this->db->fetchField('SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?', [$email, $exceptId ?? 0]) > 0;
 	}
 
-	/** Compte actif avec son rôle, par identifiant. */
+	/** Compte actif avec son rôle et ses préférences (valeurs par défaut s'il n'en a pas). */
 	public function findById(int $id): ?array
 	{
 		$user = $this->db->fetchRow(
-			'SELECT u.*, r.libelle AS role
+			"SELECT u.*, r.libelle AS role,
+				IFNULL(p.langue, 'fr') AS langue, IFNULL(p.notifications, 1) AS notifications
 			FROM users u
 			JOIN roles r ON r.id = u.id_role
-			WHERE u.id = ? AND u.actif = 1 AND u.deleted_at IS NULL',
+			LEFT JOIN user_preferences p ON p.id_user = u.id
+			WHERE u.id = ? AND u.actif = 1 AND u.deleted_at IS NULL",
 			[$id]
 		);
 
 		return count($user) > 0 ? $user->getData() : null;
+	}
+
+	/** Enregistre les préférences (crée la ligne ou la remplace). */
+	public function savePreferences(int $id, string $langue, bool $notifications): void
+	{
+		$this->db->runQuery(
+			"INSERT OR REPLACE INTO user_preferences (id_user, langue, notifications, updated_at) VALUES (?, ?, ?, datetime('now'))",
+			[$id, $langue, $notifications ? 1 : 0]
+		);
 	}
 
 	/** Met à jour nom, prénom et email (jamais le rôle). */

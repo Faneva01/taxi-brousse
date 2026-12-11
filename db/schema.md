@@ -12,6 +12,7 @@
 | — (niveau 3) | `email_verifications` | Liens de vérification d'adresse (inscription, changement d'adresse) |
 | AuditLog | `audit_logs` | Journal des actions sensibles |
 | — (niveau 3) | `order_status_history` | Historique des changements de statut |
+| UserPreference | `user_preferences` | Langue et notifications de chaque compte |
 
 ```mermaid
 erDiagram
@@ -25,6 +26,7 @@ erDiagram
     users ||--o{ password_resets : "demande"
     users ||--o{ email_verifications : "confirme"
     orders ||--o{ order_status_history : "historique"
+    users ||--o| user_preferences : "règle"
 
     roles {
         INTEGER id PK
@@ -128,6 +130,12 @@ erDiagram
         TEXT ip
         TEXT created_at
     }
+    user_preferences {
+        INTEGER id_user PK, FK
+        TEXT langue "fr ou mg"
+        INTEGER notifications "0 ou 1"
+        TEXT updated_at
+    }
     order_lines {
         INTEGER id PK
         INTEGER id_order FK
@@ -152,4 +160,5 @@ erDiagram
 - **Changement d'adresse e-mail en deux temps** : la nouvelle adresse est gardée dans `email_verifications`. `users.email` ne change qu'au clic sur le lien. L'ancienne adresse reste donc utilisable jusque-là.
 - **`audit_logs` sans clé étrangère** : le journal garde la trace d'une action même si le compte de l'auteur est effacé ensuite. `user_label` garde le nom et l'email au moment de l'action.
 - **Table `migrations`** (créée par `db/init.php`) : liste des migrations déjà appliquées. Une migration n'est jamais relancée, ce qui permet les `ALTER TABLE`.
+- **`user_preferences` : une ligne par compte**, créée au premier enregistrement. Sans ligne, on prend les valeurs par défaut (français, notifications actives), donc pas de seed nécessaire.
 - **Historique des statuts** : une ligne par changement (ancien statut, nouveau, qui, quand), écrite dans la même transaction que le changement. Elle est supprimée avec sa réservation (`ON DELETE CASCADE`).

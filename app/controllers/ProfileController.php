@@ -8,11 +8,12 @@ use app\utils\Audit;
 use app\utils\Auth;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\Lang;
 use app\utils\Mailer;
 use flight\Engine;
 
 /**
- * Profil : nom, prénom, email, mot de passe.
+ * Profil : nom, prénom, email, mot de passe, préférences.
  * Le rôle n'est jamais lu ici.
  */
 class ProfileController
@@ -150,6 +151,27 @@ class ProfileController
 		$this->app->redirect('/profil');
 	}
 
+	/** POST /profil/preferences : langue et notifications, gardées en base */
+	public function updatePreferences(): void
+	{
+		$user   = $this->currentUser();
+		$post   = $this->app->request()->data;
+		$langue = is_string($post->langue) ? $post->langue : '';
+
+		if (Csrf::isValid($post->csrf_token) === false) {
+			Flash::set('error', 'Session expirée, veuillez réessayer.');
+		} elseif (isset(Lang::LANGUES[$langue]) === false) {
+			Flash::set('error', Lang::t('pref.erreur'));
+		} else {
+			$notifications = $post->notifications === '1';
+			(new UserModel($this->app->db()))->savePreferences((int) $user['id'], $langue, $notifications);
+			$_SESSION['user']['langue']        = $langue;
+			$_SESSION['user']['notifications'] = $notifications;
+			Flash::set('success', Lang::t('pref.ok'));
+		}
+		$this->app->redirect('/profil');
+	}
+
 	// ----------------------------------------------------------------
 
 	/** Compte connecté, relu en base. */
@@ -183,6 +205,6 @@ class ProfileController
 			'flash'          => Flash::get(),
 			'csrf_token'     => Csrf::token(),
 		], 'content');
-		$this->app->render('layouts/main', ['title' => 'Mon profil']);
+		$this->app->render('layouts/main', ['title' => Lang::t('menu.profil')]);
 	}
 }

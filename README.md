@@ -67,7 +67,9 @@ Mot de passe pour tous : `password123`
 - Clients, trajets et réservations : liste avec tri, recherche et filtres, détail, création, modification, suppression
 - Historique des statuts dans le détail de chaque réservation
 - Tableau de bord : départs du jour, chiffre d'affaires, réservations en attente, graphique par jour
-- Corbeille (administrateur) : restaurer ou supprimer définitivement
+- Alertes du tableau de bord : départs presque complets (3 places ou moins dans les 7 jours) et réservations en retard, avec un lien vers la liste filtrée
+- Préférences dans le profil : langue (français ou malagasy) et alertes affichées ou non, gardées sur le compte
+- Corbeille (administrateur) : restaurer ou supprimer définitivement. Une restauration ne ramène jamais les données liées
 - Administration (administrateur) : rôle des comptes, journal des actions sensibles (`/admin/journal`)
 
 | Rôle | Droits |
@@ -83,6 +85,16 @@ Un compte dont l'adresse e-mail n'est pas vérifiée peut seulement consulter le
 1. **Mot de passe oublié** : sur la page de connexion, cliquer « Mot de passe oublié ? » et saisir `gestionnaire@taxi-brousse.mg`. Ouvrir le lien écrit dans `app/log/mails.log`, choisir un nouveau mot de passe, puis se connecter avec.
 2. **Vérification de l'e-mail** : créer un compte avec « S'inscrire ». Une fois connecté, le compte peut seulement consulter. Ouvrir le lien de `mails.log` : le bandeau disparaît et la création est possible.
 3. **Journal** : se connecter en `admin@taxi-brousse.mg`, menu « Journal ». Les actions précédentes y sont, filtrables par action, utilisateur et date.
+
+## Démonstration (niveau 3, partie 2)
+
+1. **Corbeille** : supprimer un client puis une de ses réservations. Dans « Corbeille », restaurer la réservation : refusé, le client est encore supprimé. Restaurer le client, puis la réservation.
+2. **Alertes** : sur le tableau de bord, cliquer une alerte. La liste des réservations s'ouvre avec le bon filtre.
+3. **Langue** : dans « Mon profil », choisir « Malagasy ». Se déconnecter, se reconnecter depuis un autre navigateur : le menu est toujours en malagasy.
+
+Seuls le menu, le tableau de bord et le profil sont traduits. Les autres pages restent en français.
+
+Les heures de départ sont à l'heure de Madagascar (`Indian/Antananarivo`, dans `app/config/config.php`).
 
 Pour revenir aux données de départ : `php db/init.php --fresh`.
 
