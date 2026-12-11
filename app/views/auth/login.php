@@ -3,6 +3,8 @@
 		<h1>Taxi-brousse</h1>
 		<p class="subtitle">Connectez-vous pour continuer</p>
 
+		<?php include __DIR__ . '/../partials/flash.php'; ?>
+
 		<?php if (!empty($error)): ?>
 			<p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
 		<?php endif; ?>
@@ -18,6 +20,6 @@
 			autocomplete="current-password" required>
 
 		<button type="submit" class="btn">Se connecter</button>
-		<a href="" class="inscrire">S'incrire ?</a>
+		<a href="/inscription" class="inscrire">Pas encore de compte ? S'inscrire</a>
 	</form>
 </main>

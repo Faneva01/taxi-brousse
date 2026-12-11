@@ -42,4 +42,24 @@ class UserModel
 
 		return $user;
 	}
+
+	/** Vrai si l'email est déjà pris (comptes supprimés compris, à cause de UNIQUE). */
+	public function emailExists(string $email): bool
+	{
+		return (int) $this->db->fetchField('SELECT COUNT(*) FROM users WHERE email = ?', [$email]) > 0;
+	}
+
+	/**
+	 * Crée un compte avec le mot de passe haché (password_hash : bcrypt + sel aléatoire).
+	 */
+	public function create(string $nom, ?string $prenom, string $email, string $password, string $role): int
+	{
+		$this->db->runQuery(
+			'INSERT INTO users (nom, prenom, email, mot_de_passe, id_role)
+			VALUES (?, ?, ?, ?, (SELECT id FROM roles WHERE libelle = ?))',
+			[$nom, $prenom ?? '', $email, password_hash($password, PASSWORD_DEFAULT), $role]
+		);
+
+		return (int) $this->db->lastInsertId();
+	}
 }

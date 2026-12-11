@@ -6,8 +6,12 @@
 	<div class="page-head">
 		<h1><?= htmlspecialchars($customer['nom'] . ' ' . ($customer['prenom'] ?? '')) ?></h1>
 		<div>
-			<a href="/clients/<?= (int) $customer['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
-			<a href="/clients/<?= (int) $customer['id'] ?>/supprimer" class="btn btn-inline btn-danger">Supprimer</a>
+			<?php if (\app\utils\Auth::can('clients.modifier')): ?>
+				<a href="/clients/<?= (int) $customer['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
+			<?php endif; ?>
+			<?php if (\app\utils\Auth::can('clients.supprimer')): ?>
+				<a href="/clients/<?= (int) $customer['id'] ?>/supprimer" class="btn btn-inline btn-danger">Supprimer</a>
+			<?php endif; ?>
 		</div>
 	</div>
 
