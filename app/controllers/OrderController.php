@@ -7,6 +7,7 @@ use app\utils\Auth;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
+use app\utils\Nav;
 use flight\Engine;
 
 /**
@@ -39,6 +40,7 @@ class OrderController
 		$found  = $model->countSearch($list, $userId);
 		$pages  = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
+		Nav::remember('/reservations', $this->app->request()->url);
 
 		$this->render('orders/index', 'Réservations', [
 			'orders' => $model->search($list, self::PER_PAGE, $userId),
@@ -201,6 +203,7 @@ class OrderController
 			'blocked'    => !$cancelled,
 			'action'     => "/reservations/$id/supprimer",
 			'cancelUrl'  => "/reservations/$id",
+			'crumbs'     => ['Réservations' => Nav::back('/reservations'), $order['reference'] => "/reservations/$id", 'Supprimer' => null],
 			'button'     => 'Oui, supprimer',
 			'csrf_token' => Csrf::token(),
 		]);
@@ -228,7 +231,7 @@ class OrderController
 
 		$this->model()->softDelete($id);
 		Flash::set('success', 'Réservation supprimée. Un administrateur peut la restaurer depuis la corbeille.');
-		$this->app->redirect('/reservations');
+		$this->app->redirect(Nav::back('/reservations'));
 	}
 
 	// ---------------------------------------------------------------- Droits

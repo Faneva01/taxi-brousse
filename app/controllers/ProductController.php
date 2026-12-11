@@ -6,6 +6,7 @@ use app\models\ProductModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
+use app\utils\Nav;
 use flight\Engine;
 
 /**
@@ -30,6 +31,7 @@ class ProductController
 		$found = $model->countSearch($list);
 		$pages = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
+		Nav::remember('/trajets', $this->app->request()->url);
 
 		$this->render('products/index', 'Trajets', [
 			'products'   => $model->search($list, self::PER_PAGE),
@@ -145,6 +147,7 @@ class ProductController
 			'blocked'    => $active > 0,
 			'action'     => "/trajets/$id/supprimer",
 			'cancelUrl'  => "/trajets/$id",
+			'crumbs'     => ['Trajets' => Nav::back('/trajets'), $label => "/trajets/$id", 'Supprimer' => null],
 			'button'     => 'Oui, supprimer',
 			'csrf_token' => Csrf::token(),
 		]);
@@ -172,7 +175,7 @@ class ProductController
 
 		$this->model()->softDelete($id);
 		Flash::set('success', 'Trajet supprimé. Un administrateur peut le restaurer depuis la corbeille.');
-		$this->app->redirect('/trajets');
+		$this->app->redirect(Nav::back('/trajets'));
 	}
 
 	// ----------------------------------------------------------------

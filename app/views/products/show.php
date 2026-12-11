@@ -6,7 +6,7 @@ $duree = $product['duree_minutes'] === null
 	: intdiv((int) $product['duree_minutes'], 60) . ' h ' . str_pad((string) ((int) $product['duree_minutes'] % 60), 2, '0', STR_PAD_LEFT);
 ?>
 <main class="container">
-	<p><a href="/trajets">&laquo; Retour à la liste</a></p>
+	<?php $crumbs = ['Trajets' => \app\utils\Nav::back('/trajets'), $product['ville_depart'] . ' → ' . $product['ville_arrivee'] => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
 

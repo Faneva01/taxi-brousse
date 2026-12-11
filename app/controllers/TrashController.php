@@ -81,6 +81,7 @@ class TrashController
 			'blocked'    => $blockers > 0,
 			'action'     => "/corbeille/$type/$id/supprimer",
 			'cancelUrl'  => '/corbeille',
+			'crumbs'     => ['Corbeille' => '/corbeille', 'Suppression définitive' => null],
 			'button'     => 'Supprimer définitivement',
 			'flash'      => Flash::get(),
 			'csrf_token' => Csrf::token(),

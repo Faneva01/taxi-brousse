@@ -284,3 +284,13 @@ input[type="search"], input[type="date"], input[type="datetime-local"] {
 .trash-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .trash-actions form { margin: 0; }
 h2 small { color: #52606d; font-weight: 400; }
+
+/* Fil d'Ariane */
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; font-size: .9375rem; }
+.breadcrumb li + li::before { content: "›"; margin-right: 4px; color: #52606d; }
+.breadcrumb a { color: #0b6e4f; }
+.breadcrumb [aria-current] { color: #52606d; }
+
+/* Profil : deux formulaires côte à côte, empilés sur petit écran */
+.profile-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.topbar form a { font-weight: 600; }

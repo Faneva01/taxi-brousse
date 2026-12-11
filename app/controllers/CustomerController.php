@@ -6,6 +6,7 @@ use app\models\CustomerModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
+use app\utils\Nav;
 use flight\Engine;
 
 class CustomerController
@@ -27,6 +28,7 @@ class CustomerController
 		$found = $model->countSearch($list);
 		$pages = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
+		Nav::remember('/clients', $this->app->request()->url);
 
 		$this->render('customers/index', 'Clients', [
 			'customers' => $model->search($list, self::PER_PAGE),
@@ -145,7 +147,7 @@ class CustomerController
 
 		$this->model()->softDelete($id);
 		Flash::set('success', 'Client supprimé.');
-		$this->app->redirect('/clients');
+		$this->app->redirect(Nav::back('/clients'));
 	}
 
 	// ----------------------------------------------------------------

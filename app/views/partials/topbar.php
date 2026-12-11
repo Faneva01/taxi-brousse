@@ -10,7 +10,7 @@
 	</nav>
 	<form method="post" action="/logout">
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\app\utils\Csrf::token()) ?>">
-		<span><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom']) ?> (<?= htmlspecialchars($user['role']) ?>)</span>
+		<a href="/profil" title="Mon profil"><?= htmlspecialchars(trim(($user['prenom'] ?? '') . ' ' . $user['nom'])) ?></a> <span>(<?= htmlspecialchars($user['role']) ?>)</span>
 		<button type="submit" class="btn btn-link">Déconnexion</button>
 	</form>
 </header>

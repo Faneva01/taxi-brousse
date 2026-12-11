@@ -18,7 +18,7 @@ $field = function (string $name, string $label, string $type = 'text', bool $req
 $catError = $errors['id_categorie'] ?? null;
 ?>
 <main class="container">
-	<p><a href="/trajets">&laquo; Retour à la liste</a></p>
+	<?php $crumbs = ['Trajets' => \app\utils\Nav::back('/trajets'), $heading => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>

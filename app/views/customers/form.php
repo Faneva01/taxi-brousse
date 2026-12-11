@@ -17,7 +17,7 @@ $field = function (string $name, string $label, string $type = 'text', bool $req
 };
 ?>
 <main class="container">
-	<p><a href="/clients">&laquo; Retour à la liste</a></p>
+	<?php $crumbs = ['Clients' => \app\utils\Nav::back('/clients'), $heading => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>

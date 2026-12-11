@@ -34,7 +34,7 @@ $lineRow = function (string $index, array $line, ?string $error) use ($products)
 <?php };
 ?>
 <main class="container">
-	<p><a href="/reservations">&laquo; Retour aux réservations</a></p>
+	<?php $crumbs = ['Réservations' => \app\utils\Nav::back('/reservations'), $heading => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<form class="card card-wide card-large" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>

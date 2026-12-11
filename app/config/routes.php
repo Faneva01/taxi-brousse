@@ -5,6 +5,7 @@ use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\ProfileController;
 use app\controllers\TrashController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -29,6 +30,11 @@ $router->group('', function (Router $router) use ($app) {
 	// Pages réservées aux personnes connectées (AuthMiddleware sur tout le groupe)
 	$router->group('', function (Router $router) use ($app) {
 		$router->get('/', [DashboardController::class, 'index']);
+
+		// Profil : chaque personne connectée gère seulement son propre compte
+		$router->get('/profil', [ProfileController::class, 'index']);
+		$router->post('/profil', [ProfileController::class, 'updateProfile']);
+		$router->post('/profil/mot-de-passe', [ProfileController::class, 'updatePassword']);
 
 		// Clients : chaque route vérifie aussi le droit du rôle (voir app/utils/Auth.php)
 		// @id:[0-9]+ : seuls les identifiants numériques correspondent, sinon 404

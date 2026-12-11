@@ -5,6 +5,7 @@
  */
 ?>
 <main class="container">
+	<?php if (!empty($crumbs)) { include __DIR__ . '/partials/breadcrumb.php'; } ?>
 	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Suppression…">
 		<h1><?= htmlspecialchars($heading) ?></h1>
 

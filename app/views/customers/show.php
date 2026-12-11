@@ -1,5 +1,5 @@
 <main class="container">
-	<p><a href="/clients">&laquo; Retour à la liste</a></p>
+	<?php $crumbs = ['Clients' => \app\utils\Nav::back('/clients'), $customer['nom'] . ' ' . ($customer['prenom'] ?? '') => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
 
