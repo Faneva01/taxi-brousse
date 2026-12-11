@@ -66,15 +66,8 @@ return [
 	 *         Database Settings          *
 	 **************************************/
 	'database' => [
-		// MySQL Example:
-		'host'     => 'localhost',
-		'port'     =>  5433,      // Database host (e.g., 'localhost', 'db.example.com')
-		'dbname'   => 'tpflight',   // Database name (e.g., 'flightphp')
-		'user'     => 'postgres',  // Database user (e.g., 'root')
-		'password' => ''  // Database password (never commit real passwords)
-
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		// SQLite : fichier créé par `php db/init.php`
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'db' . $ds . 'taxi_brousse.sqlite',
 	],
 
 	// Google OAuth Credentials

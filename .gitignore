@@ -1,3 +1,7 @@
 reponse/
 reponse/Flightphp-Avancement-20260712.md
 /vendor
+/db/*.sqlite
+/app/log/*
+/app/cache/*
+/db/schema.md

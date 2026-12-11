@@ -1,0 +1,23 @@
+TAXI-BROUSSE
+
+Membres: Faneva et Jeannie
+
+1- Gestion du repo:
+    a) Branch:
+        - Branch main: On push seulement le projet fonctionnel
+        - Branch develop: Projet fonctionnel par modules
+        - Branch features: Chacun crée son propre feature
+            Ex: feat/login , feat/auth
+
+    b) Commit:
+        - Commit par fonctionnalité  
+        - Message simple mais efficace: "Login form créé" , ...
+    
+    c) Push:
+        - Chacun push sur ses propres feature
+
+    d) Merge et pull request
+        - Pas de push sur main et develop 
+        - Chacun crée ses PR dans develop et le lead accept et vérifie
+    
+2- Gestion du projet

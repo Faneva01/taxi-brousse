@@ -1,0 +1,51 @@
+<?php
+
+use app\controllers\AuthController;
+use app\controllers\CustomerController;
+use app\controllers\DashboardController;
+use app\middlewares\AuthMiddleware;
+use app\middlewares\RoleMiddleware;
+use app\middlewares\SecurityHeadersMiddleware;
+use flight\Engine;
+use flight\net\Router;
+
+/**
+ * @var Router $router
+ * @var Engine $app
+ */
+
+$router->group('', function (Router $router) use ($app) {
+
+	// Pages publiques
+	$router->get('/login', [AuthController::class, 'showLogin']);
+	$router->post('/login', [AuthController::class, 'login']);
+	$router->post('/logout', [AuthController::class, 'logout']);
+	$router->get('/inscription', [AuthController::class, 'showRegister']);
+	$router->post('/inscription', [AuthController::class, 'register']);
+
+	// Pages réservées aux personnes connectées (AuthMiddleware sur tout le groupe)
+	$router->group('', function (Router $router) use ($app) {
+		$router->get('/', [DashboardController::class, 'index']);
+
+		// Clients : chaque route vérifie aussi le droit du rôle (voir app/utils/Auth.php)
+		// @id:[0-9]+ : seuls les identifiants numériques correspondent, sinon 404
+		$can = fn (string $action) => new RoleMiddleware($app, $action);
+
+		$router->get('/clients', [CustomerController::class, 'index'])->addMiddleware($can('clients.voir'));
+		$router->get('/clients/nouveau', [CustomerController::class, 'create'])->addMiddleware($can('clients.creer'));
+		$router->post('/clients', [CustomerController::class, 'store'])->addMiddleware($can('clients.creer'));
+		$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'show'])->addMiddleware($can('clients.voir'));
+		$router->get('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'edit'])->addMiddleware($can('clients.modifier'));
+		$router->post('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'update'])->addMiddleware($can('clients.modifier'));
+		$router->get('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'confirmDelete'])->addMiddleware($can('clients.supprimer'));
+		$router->post('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'delete'])->addMiddleware($can('clients.supprimer'));
+	}, [AuthMiddleware::class]);
+
+}, [SecurityHeadersMiddleware::class]);
+
+// Page 404 : adresse inexistante ou identifiant introuvable ($app->notFound() dans un contrôleur)
+$app->map('notFound', function () use ($app) {
+	$app->render('errors/404', [], 'content');
+	$html = $app->view()->fetch('layouts/main', ['title' => 'Page introuvable']);
+	$app->halt(404, $html);
+});
