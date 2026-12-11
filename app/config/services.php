@@ -70,7 +70,10 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+// Mode production par défaut : aucune trace technique pour l'utilisateur (page d'erreur simple + log dans app/log).
+// Pour développer avec la barre de debug : APP_DEBUG=1 php -S localhost:8000 -t public
+Debugger::enable(getenv('APP_DEBUG') === '1' ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'errors' . $ds . '500.php';
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory

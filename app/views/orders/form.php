@@ -34,9 +34,9 @@ $lineRow = function (string $index, array $line, ?string $error) use ($products)
 <?php };
 ?>
 <main class="container">
-	<p><a href="/reservations">&laquo; Retour aux réservations</a></p>
+	<?php $crumbs = ['Réservations' => \app\utils\Nav::back('/reservations'), $heading => null]; include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
-	<form class="card card-wide card-large" method="post" action="<?= htmlspecialchars($action) ?>" novalidate data-loading="Enregistrement…">
+	<form class="card card-wide card-large" method="post" action="<?= htmlspecialchars($action) ?>" data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>
 
 		<?php if (isset($errors['_'])): ?>
@@ -59,7 +59,7 @@ $lineRow = function (string $index, array $line, ?string $error) use ($products)
 		<?php if ($err('id_customer')): ?><small class="field-error"><?= htmlspecialchars($err('id_customer')) ?></small><?php endif; ?>
 
 		<label for="date_depart">Date et heure de départ <span aria-hidden="true">*</span></label>
-		<input type="datetime-local" id="date_depart" name="date_depart" required
+		<input type="datetime-local" id="date_depart" name="date_depart" required min="<?= date('Y-m-d') ?>T00:00"
 			value="<?= htmlspecialchars(str_replace(' ', 'T', (string) $order['date_depart'])) ?>"
 			<?= $err('date_depart') ? 'aria-invalid="true"' : '' ?>>
 		<?php if ($err('date_depart')): ?><small class="field-error"><?= htmlspecialchars($err('date_depart')) ?></small><?php endif; ?>

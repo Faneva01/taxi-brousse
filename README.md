@@ -28,6 +28,13 @@ php -S localhost:8000 -t public
 
 Puis ouvrir http://localhost:8000
 
+Par défaut, les erreurs n'affichent aucun détail technique (mode production).
+Pour développer avec la barre de debug Tracy :
+
+```bash
+APP_DEBUG=1 php -S localhost:8000 -t public
+```
+
 ## Comptes de démonstration
 
 Mot de passe pour tous : `password123`
@@ -37,6 +44,19 @@ Mot de passe pour tous : `password123`
 | Administrateur | admin@taxi-brousse.mg |
 | Gestionnaire | gestionnaire@taxi-brousse.mg |
 | Utilisateur | utilisateur@taxi-brousse.mg |
+
+## Fonctionnalités
+
+- Connexion, inscription, profil (nom, email, mot de passe)
+- Clients, trajets et réservations : liste avec tri, recherche et filtres, détail, création, modification, suppression
+- Tableau de bord : départs du jour, chiffre d'affaires, réservations en attente, graphique par jour
+- Corbeille (administrateur) : restaurer ou supprimer définitivement
+
+| Rôle | Droits |
+|---|---|
+| Utilisateur | voit les trajets, gère ses propres réservations et les clients |
+| Gestionnaire | en plus : trajets, toutes les réservations, annulation, suppression |
+| Administrateur | en plus : corbeille (suppression définitive) |
 
 ## Organisation
 
@@ -50,3 +70,5 @@ Mot de passe pour tous : `password123`
 | `db/Migrations/` | Création des tables |
 | `db/Seeds/` | Données de démonstration |
 | `docs/maquettes/` | Maquettes des écrans |
+| `docs/charte.md` | Charte graphique (couleurs, contraste, ton) |
+| `db/schema.md` | Schéma de la base |

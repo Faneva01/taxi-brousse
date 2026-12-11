@@ -43,10 +43,44 @@ class UserModel
 		return $user;
 	}
 
-	/** Vrai si l'email est déjà pris (comptes supprimés compris, à cause de UNIQUE). */
-	public function emailExists(string $email): bool
+	/** Vrai si l'email est déjà pris par un autre compte (comptes supprimés compris, à cause de UNIQUE). */
+	public function emailExists(string $email, ?int $exceptId = null): bool
 	{
-		return (int) $this->db->fetchField('SELECT COUNT(*) FROM users WHERE email = ?', [$email]) > 0;
+		return (int) $this->db->fetchField('SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?', [$email, $exceptId ?? 0]) > 0;
+	}
+
+	/** Compte actif avec son rôle, par identifiant. */
+	public function findById(int $id): ?array
+	{
+		$user = $this->db->fetchRow(
+			'SELECT u.*, r.libelle AS role
+			FROM users u
+			JOIN roles r ON r.id = u.id_role
+			WHERE u.id = ? AND u.actif = 1 AND u.deleted_at IS NULL',
+			[$id]
+		);
+
+		return count($user) > 0 ? $user->getData() : null;
+	}
+
+	/**
+	 * Met à jour le profil. Seuls nom, prénom et email sont modifiables :
+	 * le rôle n'est jamais dans cette requête, il ne peut donc pas être changé ici.
+	 */
+	public function updateProfile(int $id, string $nom, string $prenom, string $email): void
+	{
+		$this->db->runQuery(
+			"UPDATE users SET nom = ?, prenom = ?, email = ?, updated_at = datetime('now') WHERE id = ?",
+			[$nom, $prenom, $email, $id]
+		);
+	}
+
+	public function updatePassword(int $id, string $password): void
+	{
+		$this->db->runQuery(
+			"UPDATE users SET mot_de_passe = ?, updated_at = datetime('now') WHERE id = ?",
+			[password_hash($password, PASSWORD_DEFAULT), $id]
+		);
 	}
 
 	/**

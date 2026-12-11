@@ -70,6 +70,24 @@ class OrderModel
 	}
 
 	/**
+	 * Montant des réservations trouvées (mêmes filtres que la liste), sans les annulées.
+	 * Sert à vérifier que le chiffre d'affaires du tableau de bord est le même que celui de la liste.
+	 */
+	public function sumSearch(ListQuery $list, ?int $userId = null): int
+	{
+		[$where, $params] = $this->where($list, $userId);
+
+		return (int) $this->db->fetchField(
+			"SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0)
+			FROM orders o
+			JOIN customers c ON c.id = o.id_customer
+			JOIN order_lines l ON l.id_order = o.id
+			WHERE $where AND o.id_statut <> " . self::ANNULEE,
+			$params
+		);
+	}
+
+	/**
 	 * Une page de réservations avec client, statut, employé et total.
 	 * Le total vient d'une sous-requête groupée (une seule requête pour toute la page, pas de N+1).
 	 */
@@ -263,6 +281,12 @@ class OrderModel
 			$this->db->rollBack();
 			throw $e;
 		}
+	}
+
+	/** Suppression logique (réservée aux réservations annulées, vérifié par le contrôleur). */
+	public function softDelete(int $id): void
+	{
+		$this->db->runQuery("UPDATE orders SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL", [$id]);
 	}
 
 	public function setStatus(int $id, int $status): void

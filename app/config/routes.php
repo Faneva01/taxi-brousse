@@ -5,6 +5,8 @@ use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\ProfileController;
+use app\controllers\TrashController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -29,6 +31,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) use ($app) {
 		$router->get('/', [DashboardController::class, 'index']);
 
+		// Profil : chaque personne connectée gère seulement son propre compte
+		$router->get('/profil', [ProfileController::class, 'index']);
+		$router->post('/profil', [ProfileController::class, 'updateProfile']);
+		$router->post('/profil/mot-de-passe', [ProfileController::class, 'updatePassword']);
+
 		// Clients : chaque route vérifie aussi le droit du rôle (voir app/utils/Auth.php)
 		// @id:[0-9]+ : seuls les identifiants numériques correspondent, sinon 404
 		$can = fn (string $action) => new RoleMiddleware($app, $action);
@@ -49,6 +56,8 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/trajets/@id:[0-9]+', [ProductController::class, 'show'])->addMiddleware($can('trajets.voir'));
 		$router->get('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'edit'])->addMiddleware($can('trajets.modifier'));
 		$router->post('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'update'])->addMiddleware($can('trajets.modifier'));
+		$router->get('/trajets/@id:[0-9]+/supprimer', [ProductController::class, 'confirmDelete'])->addMiddleware($can('trajets.supprimer'));
+		$router->post('/trajets/@id:[0-9]+/supprimer', [ProductController::class, 'delete'])->addMiddleware($can('trajets.supprimer'));
 
 		// Réservations : le contrôleur vérifie en plus que la réservation appartient à l'utilisateur
 		$router->get('/reservations', [OrderController::class, 'index'])->addMiddleware($can('reservations.voir'));
@@ -58,6 +67,14 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/reservations/@id:[0-9]+/modifier', [OrderController::class, 'edit'])->addMiddleware($can('reservations.creer'));
 		$router->post('/reservations/@id:[0-9]+/modifier', [OrderController::class, 'update'])->addMiddleware($can('reservations.creer'));
 		$router->post('/reservations/@id:[0-9]+/statut', [OrderController::class, 'changeStatus'])->addMiddleware($can('reservations.voir'));
+		$router->get('/reservations/@id:[0-9]+/supprimer', [OrderController::class, 'confirmDelete'])->addMiddleware($can('reservations.supprimer'));
+		$router->post('/reservations/@id:[0-9]+/supprimer', [OrderController::class, 'delete'])->addMiddleware($can('reservations.supprimer'));
+
+		// Corbeille : administrateur uniquement
+		$router->get('/corbeille', [TrashController::class, 'index'])->addMiddleware($can('corbeille'));
+		$router->post('/corbeille/@type:clients|trajets|reservations/@id:[0-9]+/restaurer', [TrashController::class, 'restore'])->addMiddleware($can('corbeille'));
+		$router->get('/corbeille/@type:clients|trajets|reservations/@id:[0-9]+/supprimer', [TrashController::class, 'confirmDestroy'])->addMiddleware($can('corbeille'));
+		$router->post('/corbeille/@type:clients|trajets|reservations/@id:[0-9]+/supprimer', [TrashController::class, 'destroy'])->addMiddleware($can('corbeille'));
 	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);

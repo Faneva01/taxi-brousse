@@ -6,6 +6,7 @@ use app\models\ProductModel;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
+use app\utils\Nav;
 use flight\Engine;
 
 /**
@@ -30,6 +31,7 @@ class ProductController
 		$found = $model->countSearch($list);
 		$pages = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
+		Nav::remember('/trajets', $this->app->request()->url);
 
 		$this->render('products/index', 'Trajets', [
 			'products'   => $model->search($list, self::PER_PAGE),
@@ -122,6 +124,58 @@ class ProductController
 		$this->model()->update($id, $data);
 		Flash::set('success', 'Trajet modifié.');
 		$this->app->redirect('/trajets/' . $id);
+	}
+
+	/** GET /trajets/@id/supprimer : confirmation (refusée si le trajet est dans une réservation en cours) */
+	public function confirmDelete(int $id): void
+	{
+		$product = $this->findOr404($id);
+		if ($product === null) {
+			return;
+		}
+
+		$active  = $this->model()->countActiveOrders($id);
+		$label   = $product['ville_depart'] . ' → ' . $product['ville_arrivee'] . ' (' . $product['code'] . ')';
+
+		$this->render('confirm', 'Supprimer le trajet', [
+			'heading'    => 'Supprimer ce trajet ?',
+			'message'    => 'Vous allez supprimer le trajet <strong>' . htmlspecialchars($label) . '</strong>. '
+				. 'Il ne sera plus proposé ; les anciennes réservations le garderont dans leur historique.',
+			'warning'    => $active > 0
+				? "Ce trajet est utilisé par $active réservation(s) en attente ou confirmée(s). Annulez-les ou terminez-les d'abord."
+				: null,
+			'blocked'    => $active > 0,
+			'action'     => "/trajets/$id/supprimer",
+			'cancelUrl'  => "/trajets/$id",
+			'crumbs'     => ['Trajets' => Nav::back('/trajets'), $label => "/trajets/$id", 'Supprimer' => null],
+			'button'     => 'Oui, supprimer',
+			'csrf_token' => Csrf::token(),
+		]);
+	}
+
+	/** POST /trajets/@id/supprimer : suppression logique */
+	public function delete(int $id): void
+	{
+		if ($this->findOr404($id) === null) {
+			return;
+		}
+
+		if (Csrf::isValid($this->app->request()->data->csrf_token) === false) {
+			Flash::set('error', 'Session expirée, veuillez réessayer.');
+			$this->app->redirect("/trajets/$id/supprimer");
+			return;
+		}
+
+		// Vérifié de nouveau ici : la page de confirmation peut être contournée
+		if ($this->model()->countActiveOrders($id) > 0) {
+			Flash::set('error', 'Ce trajet est utilisé par des réservations en cours : suppression refusée.');
+			$this->app->redirect("/trajets/$id");
+			return;
+		}
+
+		$this->model()->softDelete($id);
+		Flash::set('success', 'Trajet supprimé. Un administrateur peut le restaurer depuis la corbeille.');
+		$this->app->redirect(Nav::back('/trajets'));
 	}
 
 	// ----------------------------------------------------------------
