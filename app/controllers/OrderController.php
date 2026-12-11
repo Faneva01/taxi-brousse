@@ -46,6 +46,7 @@ class OrderController
 			'orders' => $model->search($list, self::PER_PAGE, $userId),
 			'total'  => $model->count($userId),
 			'found'  => $found,
+			'amount' => $model->sumSearch($list, $userId),
 			'list'   => $list,
 			'page'   => $list->page,
 			'pages'  => $pages,
