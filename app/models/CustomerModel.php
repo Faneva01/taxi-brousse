@@ -2,6 +2,7 @@
 
 namespace app\models;
 
+use app\utils\ListQuery;
 use flight\database\PdoWrapper;
 
 class CustomerModel
@@ -13,25 +14,60 @@ class CustomerModel
 		$this->db = $db;
 	}
 
-	/** Nombre de clients non supprimés. */
+	/** Colonnes triables : clé dans l'adresse => expression SQL (liste blanche). */
+	public const SORTABLE = [
+		'nom'       => 'nom COLLATE NOCASE',
+		'prenom'    => 'prenom COLLATE NOCASE',
+		'telephone' => 'telephone',
+		'adresse'   => 'adresse COLLATE NOCASE',
+		'creation'  => 'created_at',
+	];
+
+	/** Nombre total de clients non supprimés (pour savoir si la base est vide). */
 	public function count(): int
 	{
 		return (int) $this->db->fetchField('SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL');
 	}
 
-	/**
-	 * Une page de clients : la base ne renvoie que les lignes de la page (LIMIT / OFFSET).
-	 */
-	public function paginate(int $page, int $perPage): array
+	/** Nombre de clients correspondant à la recherche. */
+	public function countSearch(ListQuery $list): int
 	{
+		[$where, $params] = $this->where($list);
+
+		return (int) $this->db->fetchField("SELECT COUNT(*) FROM customers WHERE $where", $params);
+	}
+
+	/**
+	 * Une page de résultats : recherche, tri et pagination faits par la base (LIMIT / OFFSET).
+	 */
+	public function search(ListQuery $list, int $perPage): array
+	{
+		[$where, $params] = $this->where($list);
+
 		return $this->db->fetchAll(
-			'SELECT id, nom, prenom, telephone, adresse
+			"SELECT id, nom, prenom, telephone, adresse
 			FROM customers
-			WHERE deleted_at IS NULL
-			ORDER BY nom, prenom
-			LIMIT ? OFFSET ?',
-			[$perPage, ($page - 1) * $perPage]
+			WHERE $where
+			ORDER BY {$list->orderBy()}
+			LIMIT ? OFFSET ?",
+			[...$params, $perPage, ($list->page - 1) * $perPage]
 		);
+	}
+
+	/** Clause WHERE + paramètres : la recherche porte sur le nom, le prénom et le téléphone. */
+	private function where(ListQuery $list): array
+	{
+		$where  = 'deleted_at IS NULL';
+		$params = [];
+
+		if ($list->q !== '') {
+			$where   .= " AND (nom LIKE ? ESCAPE '\\' OR prenom LIKE ? ESCAPE '\\' OR telephone LIKE ? ESCAPE '\\'
+				OR (nom || ' ' || IFNULL(prenom, '')) LIKE ? ESCAPE '\\')";
+			$like     = $list->like();
+			$params   = [$like, $like, str_replace(' ', '', $like), $like];
+		}
+
+		return [$where, $params];
 	}
 
 	/** Client non supprimé, ou null s'il n'existe pas. */

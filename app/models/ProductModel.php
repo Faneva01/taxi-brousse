@@ -2,6 +2,7 @@
 
 namespace app\models;
 
+use app\utils\ListQuery;
 use flight\database\PdoWrapper;
 
 /**
@@ -21,18 +22,74 @@ class ProductModel
 		return (int) $this->db->fetchField('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL');
 	}
 
-	/** Une page de trajets avec le libellé de leur catégorie (jointure, pas de N+1). */
-	public function paginate(int $page, int $perPage): array
+	/** Colonnes triables : clé dans l'adresse => expression SQL (liste blanche). */
+	public const SORTABLE = [
+		'code'      => 'p.code',
+		'trajet'    => 'p.ville_depart COLLATE NOCASE, p.ville_arrivee COLLATE NOCASE',
+		'categorie' => 'c.libelle COLLATE NOCASE',
+		'prix'      => 'p.prix',
+		'places'    => 'p.places_max',
+	];
+
+	public const FILTERS = ['categorie', 'etat'];
+
+	public function countSearch(ListQuery $list): int
 	{
+		[$where, $params] = $this->where($list);
+
+		return (int) $this->db->fetchField(
+			"SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.id_categorie WHERE $where",
+			$params
+		);
+	}
+
+	/** Une page de trajets avec le libellé de leur catégorie (jointure, pas de N+1). */
+	public function search(ListQuery $list, int $perPage): array
+	{
+		[$where, $params] = $this->where($list);
+
 		return $this->db->fetchAll(
-			'SELECT p.id, p.code, p.ville_depart, p.ville_arrivee, p.prix, p.places_max, p.actif,
+			"SELECT p.id, p.code, p.ville_depart, p.ville_arrivee, p.prix, p.places_max, p.actif,
 				c.libelle AS categorie
 			FROM products p
 			JOIN categories c ON c.id = p.id_categorie
-			WHERE p.deleted_at IS NULL
-			ORDER BY p.ville_depart, p.ville_arrivee, c.libelle
-			LIMIT ? OFFSET ?',
-			[$perPage, ($page - 1) * $perPage]
+			WHERE $where
+			ORDER BY {$list->orderBy('p.id')}
+			LIMIT ? OFFSET ?",
+			[...$params, $perPage, ($list->page - 1) * $perPage]
+		);
+	}
+
+	/** Recherche sur le code et les villes ; filtres catégorie et état (actif / inactif). */
+	private function where(ListQuery $list): array
+	{
+		$where  = 'p.deleted_at IS NULL';
+		$params = [];
+
+		if ($list->q !== '') {
+			$where .= " AND (p.code LIKE ? ESCAPE '\\' OR p.ville_depart LIKE ? ESCAPE '\\' OR p.ville_arrivee LIKE ? ESCAPE '\\')";
+			array_push($params, $list->like(), $list->like(), $list->like());
+		}
+		if (ctype_digit((string) $list->filter('categorie'))) {
+			$where   .= ' AND p.id_categorie = ?';
+			$params[] = (int) $list->filter('categorie');
+		}
+		if (in_array($list->filter('etat'), ['actif', 'inactif'], true)) {
+			$where .= $list->filter('etat') === 'actif' ? ' AND p.actif = 1' : ' AND p.actif = 0';
+		}
+
+		return [$where, $params];
+	}
+
+	/** Trajets proposables dans une réservation (actifs), avec leur prix actuel. */
+	public function activeList(): array
+	{
+		return $this->db->fetchAll(
+			'SELECT p.id, p.code, p.ville_depart, p.ville_arrivee, p.prix, p.places_max, c.libelle AS categorie
+			FROM products p
+			JOIN categories c ON c.id = p.id_categorie
+			WHERE p.deleted_at IS NULL AND p.actif = 1
+			ORDER BY p.ville_depart, p.ville_arrivee, c.libelle'
 		);
 	}
 

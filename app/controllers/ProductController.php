@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\ProductModel;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\ListQuery;
 use flight\Engine;
 
 /**
@@ -21,19 +22,23 @@ class ProductController
 		$this->app = $app;
 	}
 
-	/** GET /trajets?page=N */
+	/** GET /trajets?q=...&categorie=2&etat=actif&tri=prix&ordre=desc&page=N */
 	public function index(): void
 	{
 		$model = $this->model();
-		$total = $model->count();
-		$pages = max(1, (int) ceil($total / self::PER_PAGE));
-		$page  = min($pages, max(1, (int) $this->app->request()->query->page));
+		$list  = new ListQuery($this->app->request()->query->getData(), ProductModel::SORTABLE, 'trajet', 'asc', ProductModel::FILTERS);
+		$found = $model->countSearch($list);
+		$pages = max(1, (int) ceil($found / self::PER_PAGE));
+		$list->page = min($pages, $list->page);
 
 		$this->render('products/index', 'Trajets', [
-			'products' => $model->paginate($page, self::PER_PAGE),
-			'total'    => $total,
-			'page'     => $page,
-			'pages'    => $pages,
+			'products'   => $model->search($list, self::PER_PAGE),
+			'categories' => $model->categories(),
+			'total'      => $model->count(),
+			'found'      => $found,
+			'list'       => $list,
+			'page'       => $list->page,
+			'pages'      => $pages,
 		]);
 	}
 

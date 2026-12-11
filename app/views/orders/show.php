@@ -1,0 +1,78 @@
+<main class="container">
+	<p><a href="/reservations">&laquo; Retour aux réservations</a></p>
+
+	<?php include __DIR__ . '/../partials/flash.php'; ?>
+
+	<div class="page-head">
+		<h1>Réservation <?= htmlspecialchars($order['reference']) ?></h1>
+		<?php if ($can['modifier']): ?>
+			<a href="/reservations/<?= (int) $order['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
+		<?php endif; ?>
+	</div>
+
+	<dl class="details">
+		<dt>Statut</dt><dd><?php $statusId = $order['id_statut']; include __DIR__ . '/../partials/status.php'; ?></dd>
+		<dt>Client</dt>
+		<dd>
+			<a href="/clients/<?= (int) $order['id_customer'] ?>"><?= htmlspecialchars($order['client_nom'] . ' ' . ($order['client_prenom'] ?? '')) ?></a>
+			(<?= htmlspecialchars($order['client_telephone']) ?>)
+		</dd>
+		<dt>Départ</dt><dd><?= htmlspecialchars($order['date_depart']) ?></dd>
+		<dt>Saisie par</dt><dd><?= htmlspecialchars($order['saisi_par']) ?>, le <?= htmlspecialchars($order['created_at']) ?></dd>
+	</dl>
+
+	<h2>Lignes</h2>
+	<?php if ($lines === []): ?>
+		<p class="empty">Cette réservation n'a aucune ligne.</p>
+	<?php else: ?>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Trajet</th>
+					<th>Catégorie</th>
+					<th class="num">Places</th>
+					<th class="num">Prix unitaire (Ar)</th>
+					<th class="num">Sous-total (Ar)</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ($lines as $l): ?>
+					<tr>
+						<td><a href="/trajets/<?= (int) $l['id_product'] ?>"><?= htmlspecialchars($l['ville_depart'] . ' → ' . $l['ville_arrivee']) ?></a></td>
+						<td><?= htmlspecialchars($l['categorie']) ?></td>
+						<td class="num"><?= (int) $l['quantite'] ?></td>
+						<td class="num"><?= number_format((int) $l['prix_unitaire'], 0, ',', ' ') ?></td>
+						<td class="num"><?= number_format((int) $l['sous_total'], 0, ',', ' ') ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+			<tfoot>
+				<tr>
+					<th colspan="4" class="num">Total</th>
+					<th class="num"><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</th>
+				</tr>
+			</tfoot>
+		</table>
+	<?php endif; ?>
+
+	<?php
+	$buttons = [
+		'confirmer' => ['Confirmer la réservation', 'btn-inline'],
+		'terminer'  => ['Marquer comme terminée', 'btn-inline'],
+		'annuler'   => ['Annuler la réservation', 'btn-inline btn-danger'],
+	];
+	?>
+	<?php if (in_array(true, $can, true)): ?>
+		<div class="form-actions status-actions">
+			<?php foreach ($buttons as $action => [$label, $class]): ?>
+				<?php if ($can[$action]): ?>
+					<form method="post" action="/reservations/<?= (int) $order['id'] ?>/statut" data-loading="Enregistrement…">
+						<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+						<input type="hidden" name="action" value="<?= $action ?>">
+						<button type="submit" class="btn <?= $class ?>"><?= $label ?></button>
+					</form>
+				<?php endif; ?>
+			<?php endforeach; ?>
+		</div>
+	<?php endif; ?>
+</main>
