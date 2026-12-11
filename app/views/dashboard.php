@@ -20,11 +20,15 @@ $y     = fn (int $v) => $top + ($h - $top - $bottom) * (1 - $v / $scale);
 $labelEvery = (int) ceil($n / 10);                        // 10 dates max
 ?>
 <main class="container">
-	<div class="page-head">
-		<h1><?= Lang::t('menu.tableau') ?> <?php if ($mine): ?><small><?= Lang::t('tb.mes') ?></small><?php endif; ?></h1>
-		<?php if (\app\utils\Auth::can('reservations.creer')): ?>
-			<a href="/reservations/nouveau" class="btn btn-inline"><?= Lang::t('tb.nouvelle') ?></a>
-		<?php endif; ?>
+	<?php /* Bannière : la photo remplit tout le bloc */ ?>
+	<div class="hero">
+		<img src="/images/dashboard.jpeg" alt="" class="hero-img">
+		<div class="hero-content">
+			<h1><?= Lang::t('menu.tableau') ?> <?php if ($mine): ?><small><?= Lang::t('tb.mes') ?></small><?php endif; ?></h1>
+			<?php if (\app\utils\Auth::can('reservations.creer')): ?>
+				<a href="/reservations/nouveau" class="btn btn-inline"><?= Lang::t('tb.nouvelle') ?></a>
+			<?php endif; ?>
+		</div>
 	</div>
 
 	<?php include __DIR__ . '/partials/flash.php'; ?>
@@ -37,14 +41,14 @@ $labelEvery = (int) ceil($n / 10);                        // 10 dates max
 			<h2 class="visually-hidden"><?= Lang::t('alerte.titre') ?></h2>
 			<?php if ($late > 0): ?>
 				<p class="alert alert-danger">
-					<span class="alert-icon" aria-hidden="true">⏰</span>
+					<span class="alert-icon"><?= \app\utils\Icon::svg('clock') ?></span>
 					<span><strong><?= Lang::t('alerte.retard') ?></strong> <?= $late > 1 ? Lang::t('alerte.retard.plus', $late) : Lang::t('alerte.retard.un') ?>
 					<a href="/reservations?retard=1"><?= Lang::t('alerte.voir_liste') ?></a></span>
 				</p>
 			<?php endif; ?>
 			<?php foreach ($lowStock as $s): $day = substr($s['date_depart'], 0, 10); $left = (int) $s['restantes']; ?>
 				<p class="alert alert-warning">
-					<span class="alert-icon" aria-hidden="true">⚠</span>
+					<span class="alert-icon"><?= \app\utils\Icon::svg('alert') ?></span>
 					<span><strong><?= Lang::t('alerte.stock') ?></strong> <?= htmlspecialchars($s['ville_depart'] . ' → ' . $s['ville_arrivee']) ?>
 					(<?= htmlspecialchars($s['code']) ?>), <?= Lang::t('alerte.depart', (new DateTime($s['date_depart']))->format('d/m H:i')) ?> :
 					<?= $left <= 0 ? Lang::t('alerte.complet') : ($left === 1 ? Lang::t('alerte.place') : Lang::t('alerte.places', $left)) ?>.

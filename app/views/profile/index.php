@@ -30,7 +30,7 @@ $formError = function (array $errors): void {
 	<?php if ($user['email_verified_at'] === null || $pendingEmail !== null): ?>
 		<div class="alert alert-warning verify-box" role="status">
 			<p>
-				<span aria-hidden="true">⚠</span> <strong>Attention :</strong>
+				<?= \app\utils\Icon::svg('alert') ?> <strong>Attention :</strong>
 				<?php if ($pendingEmail !== null): ?>
 					changement d'adresse en attente vers <strong><?= htmlspecialchars($pendingEmail) ?></strong>.
 					Cliquez sur le lien envoyé à cette adresse. En attendant, votre adresse reste <?= htmlspecialchars($user['email']) ?>.

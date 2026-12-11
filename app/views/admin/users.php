@@ -19,7 +19,7 @@
 					<td><?= htmlspecialchars($u['email']) ?></td>
 					<td>
 						<?php if ($u['email_verified_at'] !== null): ?>
-							<span class="badge badge-confirmed">✓ Vérifiée</span>
+							<span class="badge badge-confirmed"><?= \app\utils\Icon::svg('check') ?> Vérifiée</span>
 						<?php else: ?>
 							<span class="badge badge-pending">Non vérifiée</span>
 						<?php endif; ?>
