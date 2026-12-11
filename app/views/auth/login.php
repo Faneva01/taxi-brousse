@@ -1,0 +1,23 @@
+<main class="auth">
+	<form class="card" method="post" action="/login" novalidate>
+		<h1>Taxi-brousse</h1>
+		<p class="subtitle">Connectez-vous pour continuer</p>
+
+		<?php if (!empty($error)): ?>
+			<p class="alert alert-error" role="alert"><?= htmlspecialchars($error) ?></p>
+		<?php endif; ?>
+
+		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+
+		<label for="email">Email</label>
+		<input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>"
+			autocomplete="email" required autofocus>
+
+		<label for="password">Mot de passe</label>
+		<input type="password" id="password" name="password"
+			autocomplete="current-password" required>
+
+		<button type="submit" class="btn">Se connecter</button>
+		<a href="" class="inscrire">S'incrire ?</a>
+	</form>
+</main>
