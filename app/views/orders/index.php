@@ -49,7 +49,7 @@ $path = '/reservations';
 				<?php if ($list->filter($key) !== null): ?>
 					<input type="hidden" name="<?= $key ?>" value="<?= htmlspecialchars($list->filter($key)) ?>">
 					<span class="chip">Filtre d'alerte : <?= $key === 'trajet' && $trajetCode !== null ? htmlspecialchars($trajetCode) : $label ?>
-						<a href="<?= htmlspecialchars($list->url($path, [$key => null, 'page' => null])) ?>" aria-label="Retirer ce filtre">✕</a></span>
+						<a href="<?= htmlspecialchars($list->url($path, [$key => null, 'page' => null])) ?>" aria-label="Retirer ce filtre"><?= \app\utils\Icon::svg('x') ?></a></span>
 				<?php endif; ?>
 			<?php endforeach; ?>
 			<input type="hidden" name="tri" value="<?= htmlspecialchars($list->sort) ?>">

@@ -12,7 +12,7 @@
 
 		<?php if ($warning !== null): ?>
 			<p class="alert <?= $blocked ? 'alert-error' : 'alert-warning' ?>" role="<?= $blocked ? 'alert' : 'status' ?>">
-				<?= $blocked ? '✕ ' : '⚠ ' ?><?= htmlspecialchars($warning) ?>
+				<?= \app\utils\Icon::svg($blocked ? 'x' : 'alert') ?> <?= htmlspecialchars($warning) ?>
 			</p>
 		<?php endif; ?>
 

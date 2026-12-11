@@ -2,8 +2,22 @@
 
 ## Logo
 
-Logo texte : **Taxi-brousse**, en gras et en vert principal. Le tiret est en orange, la couleur d'accent.
-Il est placé en haut à gauche de chaque page connectée et ramène au tableau de bord.
+Logo : un dessin de bus (`public/images/logo.jpeg`), suivi du texte **Taxi-brousse** en gras et en vert principal. Le tiret est en orange, la couleur d'accent.
+Il est placé en haut à gauche de chaque page connectée et ramène au tableau de bord. Il sert aussi d'icône d'onglet.
+
+## Photos
+
+| Image | Où | Affichage |
+|---|---|---|
+| `fond_principal.jpeg` | Pages publiques (connexion, inscription, mot de passe oublié) | Panneau de gauche sur ordinateur, bandeau en haut sur téléphone |
+| `dashboard.jpeg` | Bannière du tableau de bord, sous le titre | Bloc arrondi de 240 px de haut |
+
+Les photos remplissent tout leur bloc (`object-fit: cover`), sans être déformées. Un dégradé sombre en bas garde le texte blanc lisible.
+
+## Bordures et liens
+
+- Pas de bordure colorée à gauche des cartes, des alertes ni des boutons : la couleur de fond et l'icône suffisent.
+- Pas de soulignement dans la barre du haut ni dans les en-têtes : au survol, un fond vert clair apparaît.
 
 ## Couleurs
 
@@ -51,7 +65,7 @@ Toutes les combinaisons dépassent 4,5:1. Le plus faible est l'accent orange, r�
   Hauteur minimale 44 px (cible tactile).
 - **Champs :** pleine largeur, libellé au-dessus, aide en gris, erreur en rouge gras juste sous le champ.
 - **Tableaux :** même style partout, tri par clic sur l'en-tête, défilement horizontal sur téléphone.
-- **Messages :** icône ✓ ou ✕, puis le mot « Succès : » ou « Erreur : », puis la phrase. Ils ne dépendent jamais seulement de la couleur.
+- **Messages :** icône SVG (coche ou croix), puis le mot « Succès : » ou « Erreur : », puis la phrase. Ils ne dépendent jamais seulement de la couleur.
 
 ## Ton des messages
 
