@@ -5,9 +5,7 @@ namespace app\models;
 use app\utils\ListQuery;
 use flight\database\PdoWrapper;
 
-/**
- * Product = trajet (ville de départ → ville d'arrivée, type de prestation, tarif, places).
- */
+/** Trajets. */
 class ProductModel
 {
 	private PdoWrapper $db;
@@ -193,10 +191,7 @@ class ProductModel
 		);
 	}
 
-	/**
-	 * Code lisible : 3 premières lettres de chaque ville + de la catégorie (ex : ANT-FIA-VIP).
-	 * Si le code existe déjà, on ajoute un numéro (ANT-FIA-VIP-2).
-	 */
+	/** Code du trajet, ex : ANT-FIA-VIP. */
 	private function generateCode(string $depart, string $arrivee, int $idCategorie): string
 	{
 		$categorie = (string) $this->db->fetchField('SELECT libelle FROM categories WHERE id = ?', [$idCategorie]);

@@ -17,7 +17,9 @@ $path = '/reservations';
 	<?php if ($total === 0): ?>
 		<div class="empty">
 			<p>Aucune réservation pour le moment.</p>
-			<a href="/reservations/nouveau" class="btn btn-inline">Créer la première réservation</a>
+			<?php if (Auth::can('reservations.creer')): ?>
+				<a href="/reservations/nouveau" class="btn btn-inline">Créer la première réservation</a>
+			<?php endif; ?>
 		</div>
 	<?php else: ?>
 		<form class="filters" method="get" action="<?= $path ?>" role="search">

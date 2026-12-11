@@ -6,15 +6,12 @@ use app\utils\ListQuery;
 use flight\database\PdoWrapper;
 
 /**
- * Order = réservation d'un voyageur (customers), saisie par un employé (users),
- * avec une ou plusieurs lignes (order_lines : un trajet × un nombre de places).
- *
- * Le total n'est jamais stocké : il est recalculé par SUM(quantite * prix_unitaire)
- * à chaque lecture, donc toujours à jour quand les lignes changent.
+ * Réservations et leurs lignes.
+ * Le total est calculé à chaque lecture.
  */
 class OrderModel
 {
-	// Identifiants fixes de la table order_status (insérés par la migration)
+	// Identifiants de la table order_status
 	public const EN_ATTENTE = 1;   // brouillon (draft)
 	public const CONFIRMEE  = 2;   // validée (validated)
 	public const ANNULEE    = 3;   // annulée (cancelled)
@@ -48,9 +45,7 @@ class OrderModel
 
 	// ---------------------------------------------------------------- Lecture
 
-	/**
-	 * Nombre de réservations visibles (toutes, ou seulement celles de $userId).
-	 */
+	/** Nombre de réservations visibles. */
 	public function count(?int $userId = null): int
 	{
 		return (int) $this->db->fetchField(
@@ -69,10 +64,7 @@ class OrderModel
 		);
 	}
 
-	/**
-	 * Montant des réservations trouvées (mêmes filtres que la liste), sans les annulées.
-	 * Sert à vérifier que le chiffre d'affaires du tableau de bord est le même que celui de la liste.
-	 */
+	/** Montant des résultats, hors annulées. */
 	public function sumSearch(ListQuery $list, ?int $userId = null): int
 	{
 		[$where, $params] = $this->where($list, $userId);
@@ -87,10 +79,7 @@ class OrderModel
 		);
 	}
 
-	/**
-	 * Une page de réservations avec client, statut, employé et total.
-	 * Le total vient d'une sous-requête groupée (une seule requête pour toute la page, pas de N+1).
-	 */
+	/** Une page de réservations avec leur total. */
 	public function search(ListQuery $list, int $perPage, ?int $userId = null): array
 	{
 		[$where, $params] = $this->where($list, $userId);
@@ -113,11 +102,7 @@ class OrderModel
 		);
 	}
 
-	/**
-	 * Recherche sur la référence, le nom ou le téléphone du client ;
-	 * filtres statut et période de départ (du / au, format AAAA-MM-JJ).
-	 * Un utilisateur simple ($userId) ne voit que ses réservations.
-	 */
+	/** Recherche et filtres (statut, période). */
 	private function where(ListQuery $list, ?int $userId): array
 	{
 		$where  = 'o.deleted_at IS NULL';
@@ -180,10 +165,7 @@ class OrderModel
 		);
 	}
 
-	/**
-	 * Places déjà réservées sur ce trajet pour ce départ (réservations non annulées),
-	 * sans compter la réservation $exceptOrderId (celle qu'on modifie).
-	 */
+	/** Places déjà réservées pour ce départ. */
 	public function seatsTaken(int $productId, string $dateDepart, ?int $exceptOrderId = null): int
 	{
 		return (int) $this->db->fetchField(
@@ -230,12 +212,7 @@ class OrderModel
 
 	// ---------------------------------------------------------------- Écriture
 
-	/**
-	 * Crée la réservation et ses lignes dans une transaction (tout ou rien).
-	 * Le prix unitaire de chaque ligne est copié depuis le trajet à ce moment-là.
-	 *
-	 * @param array<int, int> $lines id_product => quantite
-	 */
+	/** Crée la réservation et ses lignes (prix copié). */
 	public function create(int $customerId, int $userId, string $dateDepart, array $lines): int
 	{
 		$this->db->beginTransaction();
@@ -255,12 +232,7 @@ class OrderModel
 		return $id;
 	}
 
-	/**
-	 * Remplace le client, la date et les lignes. Une ligne déjà présente garde son prix d'origine ;
-	 * une nouvelle ligne prend le prix actuel du trajet.
-	 *
-	 * @param array<int, int> $lines id_product => quantite
-	 */
+	/** Modifie la réservation. Une ligne existante garde son prix. */
 	public function update(int $id, int $customerId, string $dateDepart, array $lines): void
 	{
 		$this->db->beginTransaction();

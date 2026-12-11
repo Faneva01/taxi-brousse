@@ -37,7 +37,7 @@ APP_DEBUG=1 php -S localhost:8000 -t public
 
 ## E-mails (envoi simulé)
 
-L'application n'envoie pas de vrais e-mails. Chaque message (par exemple le lien « Mot de passe oublié ») est écrit à la fin du fichier `app/log/mails.log`. Pour la démonstration :
+L'application n'envoie pas de vrais e-mails. Chaque message (lien « Mot de passe oublié », lien de vérification de l'adresse) est écrit à la fin du fichier `app/log/mails.log`. Pour la démonstration :
 
 ```bash
 tail -n 20 app/log/mails.log
@@ -49,7 +49,7 @@ Puis copier le lien dans le navigateur. Le lien commence par `http://localhost:8
 APP_URL=http://localhost:8080 php -S localhost:8080 -t public
 ```
 
-Après une mise à jour du dépôt, lancer `php db/init.php` pour créer les nouvelles tables.
+Après une mise à jour du dépôt, lancer `php db/init.php` : seules les nouvelles migrations sont appliquées, les données sont gardées.
 
 ## Comptes de démonstration
 
@@ -63,16 +63,19 @@ Mot de passe pour tous : `password123`
 
 ## Fonctionnalités
 
-- Connexion, inscription, profil (nom, email, mot de passe), mot de passe oublié
+- Connexion, inscription avec vérification de l'adresse e-mail, profil (nom, email, mot de passe), mot de passe oublié
 - Clients, trajets et réservations : liste avec tri, recherche et filtres, détail, création, modification, suppression
 - Tableau de bord : départs du jour, chiffre d'affaires, réservations en attente, graphique par jour
 - Corbeille (administrateur) : restaurer ou supprimer définitivement
+- Administration (administrateur) : rôle des comptes, journal des actions sensibles (`/admin/journal`)
 
 | Rôle | Droits |
 |---|---|
 | Utilisateur | voit les trajets, gère ses propres réservations et les clients |
 | Gestionnaire | en plus : trajets, toutes les réservations, annulation, suppression |
-| Administrateur | en plus : corbeille (suppression définitive) |
+| Administrateur | en plus : corbeille (suppression définitive), rôles des comptes, journal |
+
+Un compte dont l'adresse e-mail n'est pas vérifiée peut seulement consulter les données.
 
 ## Organisation
 

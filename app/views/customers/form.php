@@ -31,7 +31,7 @@ $field = function (string $name, string $label, string $type = 'text', bool $req
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
 
 		<?php
-		// Mêmes règles que CustomerController::validate() (le serveur vérifie en plus l'unicité)
+		// Mêmes règles que le serveur
 		$field('nom', 'Nom', 'text', true, '', 'maxlength="100" autocomplete="family-name"');
 		$field('prenom', 'Prénom', 'text', false, '', 'maxlength="100" autocomplete="given-name"');
 		$field('telephone', 'Téléphone', 'tel', true, 'Ex : 034 12 345 67',

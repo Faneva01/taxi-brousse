@@ -1,8 +1,4 @@
-/**
- * Indicateur de chargement + protection contre le double envoi.
- * Sur un <form data-loading="Texte…">, le bouton est désactivé dès l'envoi
- * et affiche le texte donné avec une petite animation.
- */
+/** Chargement et blocage du double envoi. */
 document.addEventListener('submit', function (event) {
 	var form = event.target;
 	if (!form.matches('form[data-loading]')) {
@@ -26,7 +22,7 @@ document.addEventListener('submit', function (event) {
 	}
 });
 
-// Retour arrière du navigateur : la page peut revenir depuis le cache avec le bouton encore bloqué
+// Retour arrière : débloquer le bouton
 window.addEventListener('pageshow', function () {
 	document.querySelectorAll('form[data-sending="1"]').forEach(function (form) {
 		delete form.dataset.sending;
@@ -40,10 +36,7 @@ window.addEventListener('pageshow', function () {
 	});
 });
 
-/**
- * Recherche avec délai de déclenchement : la liste se recharge 300 ms après la dernière frappe
- * (pas une requête à chaque lettre). Les filtres (listes déroulantes, dates) s'appliquent dès qu'on les change.
- */
+/** Recherche lancée 300 ms après la dernière frappe. */
 (function () {
 	var DELAY = 300;
 	var timer = null;
@@ -66,7 +59,7 @@ window.addEventListener('pageshow', function () {
 		}
 	});
 
-	// Après le rechargement, on remet le curseur à la fin du champ de recherche pour continuer à taper
+	// Remettre le curseur dans la recherche
 	document.addEventListener('DOMContentLoaded', function () {
 		var id = sessionStorage.getItem('refocus');
 		sessionStorage.removeItem('refocus');

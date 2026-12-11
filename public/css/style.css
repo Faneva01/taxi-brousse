@@ -109,7 +109,7 @@ input:focus { outline: 2px solid #0b6e4f; outline-offset: 1px; }
 }
 .page-head small { color: #52606d; font-weight: 400; }
 
-/* Boutons en ligne (liens ou boutons qui ne prennent pas toute la largeur) */
+/* Boutons en ligne */
 .btn-inline {
 	display: inline-flex;
 	align-items: center;
@@ -196,7 +196,7 @@ input[aria-invalid="true"] { border-color: #b42318; }
 .field-error { display: block; margin-top: 4px; color: #b42318; font-weight: 600; }
 .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
 
-/* Indicateur de chargement sur un bouton (voir public/js/app.js) */
+/* Chargement d'un bouton */
 .btn.is-loading {
 	display: inline-flex;
 	align-items: center;
@@ -264,7 +264,7 @@ input[type="search"], input[type="date"], input[type="datetime-local"] {
 .table th[aria-sort] { color: #1f2933; }
 .table tfoot th { background: #f9fafb; color: #1f2933; }
 
-/* Statut des réservations : texte + couleur */
+/* Statuts */
 .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 600; }
 .badge-pending   { color: #723b13; background: #fdf6b2; }
 .badge-confirmed { color: #03543f; background: #def7ec; }
@@ -291,11 +291,11 @@ h2 small { color: #52606d; font-weight: 400; }
 .breadcrumb a { color: #0b6e4f; }
 .breadcrumb [aria-current] { color: #52606d; }
 
-/* Profil : deux formulaires côte à côte, empilés sur petit écran */
+/* Profil */
 .profile-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .topbar form a { font-weight: 600; }
 
-/* Tableau de bord : indicateurs (chaque carte ouvre la liste filtrée) */
+/* Tableau de bord */
 .stats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 24px; }
 .stat {
 	display: flex;
@@ -328,7 +328,7 @@ details summary { cursor: pointer; font-weight: 600; color: #0b6e4f; min-height:
 .brand { color: #0b6e4f; font-size: 1.125rem; }
 .brand span { color: #c05621; }
 
-/* Téléphone : menu qui passe à la ligne, tableaux qui défilent au lieu de déborder */
+/* Téléphone */
 @media (max-width: 720px) {
 	.topbar { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px; }
 	.menu { flex-wrap: wrap; gap: 4px 16px; }
@@ -342,6 +342,18 @@ details summary { cursor: pointer; font-weight: 600; color: #0b6e4f; min-height:
 	.form-actions .btn { width: 100%; justify-content: center; }
 }
 
-/* Lien « Mot de passe oublié ? » sous le champ mot de passe */
+/* Mot de passe oublié */
 .forgot { align-self: flex-end; margin-top: 8px; color: #0b6e4f; }
 .card .btn-inline { justify-content: center; min-height: 44px; }
+
+/* Vérification de l'adresse e-mail */
+.verify-banner { margin: 0; padding: 10px 24px; color: #723b13; background: #fdf6b2; }
+.verify-banner a { color: #723b13; font-weight: 600; }
+.verify-box p { margin: 0 0 12px; }
+.verify-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.verify-actions form { margin: 0; }
+
+/* Administration */
+.role-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+.role-form select { width: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

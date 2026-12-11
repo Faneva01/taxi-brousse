@@ -2,7 +2,9 @@
 
 namespace app\controllers;
 
+use app\models\EmailVerificationModel;
 use app\models\UserModel;
+use app\utils\Audit;
 use app\utils\Auth;
 use app\utils\Csrf;
 use app\utils\Flash;
@@ -48,18 +50,15 @@ class AuthController
 		$user = (new UserModel($this->app->db()))->authenticate($email, $password);
 
 		if ($user === null) {
+			// Journal : email saisi et IP, jamais le mot de passe
+			Audit::log('connexion.echec', null, null, 'Email saisi : ' . mb_substr($email, 0, 254));
 			$this->renderLogin($email, 'Email ou mot de passe incorrect.');
 			return;
 		}
 
-		session_regenerate_id(true); 
-		$_SESSION['user'] = [
-			'id'     => $user['id'],
-			'nom'    => $user['nom'],
-			'prenom' => $user['prenom'],
-			'email'  => $user['email'],
-			'role'   => $user['role'],
-		];
+		session_regenerate_id(true);
+		Auth::login($user);
+		Audit::log('connexion.reussie', 'utilisateur', (int) $user['id']);
 
 		$this->app->redirect('/');
 	}
@@ -86,11 +85,7 @@ class AuthController
 		$this->renderRegister(['nom' => '', 'prenom' => '', 'email' => '']);
 	}
 
-	/**
-	 * POST /inscription
-	 * Un compte créé par inscription reçoit toujours le rôle « utilisateur » :
-	 * le rôle n'est jamais lu dans le formulaire, seul un administrateur pourra le changer.
-	 */
+	/** POST /inscription : toujours le rôle « utilisateur ». */
 	public function register(): void
 	{
 		$post = $this->app->request()->data;
@@ -140,9 +135,14 @@ class AuthController
 			return;
 		}
 
-		$users->create($data['nom'], $data['prenom'] === '' ? null : $data['prenom'], $data['email'], $password, Auth::UTILISATEUR);
+		$id = $users->create($data['nom'], $data['prenom'] === '' ? null : $data['prenom'], $data['email'], $password, Auth::UTILISATEUR);
 
-		Flash::set('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
+		// Lien de vérification (écrit dans app/log/mails.log)
+		$token = (new EmailVerificationModel($this->app->db()))->create($id, $data['email']);
+		EmailVerificationController::sendLink($this->app, $data['email'], trim($data['prenom'] . ' ' . $data['nom']), $token, false);
+
+		Flash::set('success', 'Compte créé. Un lien de vérification a été envoyé à ' . $data['email']
+			. '. Vous pouvez vous connecter : tant que l\'adresse n\'est pas vérifiée, vous pourrez seulement consulter les données.');
 		$this->app->redirect('/login');
 	}
 

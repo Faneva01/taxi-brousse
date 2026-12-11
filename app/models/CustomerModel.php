@@ -37,9 +37,7 @@ class CustomerModel
 		return (int) $this->db->fetchField("SELECT COUNT(*) FROM customers WHERE $where", $params);
 	}
 
-	/**
-	 * Une page de résultats : recherche, tri et pagination faits par la base (LIMIT / OFFSET).
-	 */
+	/** Une page de résultats. */
 	public function search(ListQuery $list, int $perPage): array
 	{
 		[$where, $params] = $this->where($list);
@@ -81,9 +79,7 @@ class CustomerModel
 		return count($customer) > 0 ? $customer->getData() : null;
 	}
 
-	/**
-	 * Réservations du client avec leur statut et leur total, en une seule requête (pas de N+1).
-	 */
+	/** Réservations du client avec leur total. */
 	public function orders(int $id): array
 	{
 		return $this->db->fetchAll(

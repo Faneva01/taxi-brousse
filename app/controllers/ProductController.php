@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\ProductModel;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
@@ -156,7 +157,8 @@ class ProductController
 	/** POST /trajets/@id/supprimer : suppression logique */
 	public function delete(int $id): void
 	{
-		if ($this->findOr404($id) === null) {
+		$product = $this->findOr404($id);
+		if ($product === null) {
 			return;
 		}
 
@@ -174,6 +176,7 @@ class ProductController
 		}
 
 		$this->model()->softDelete($id);
+		Audit::log('trajet.suppression', 'trajet', $id, $product['code'] . ' (suppression logique)');
 		Flash::set('success', 'Trajet supprimé. Un administrateur peut le restaurer depuis la corbeille.');
 		$this->app->redirect(Nav::back('/trajets'));
 	}
@@ -211,9 +214,7 @@ class ProductController
 		];
 	}
 
-	/**
-	 * Validation côté serveur. Convertit aussi les nombres valides en entiers dans $data.
-	 */
+	/** Validation côté serveur. */
 	private function validate(array &$data, ?int $id = null): array
 	{
 		$errors = [];

@@ -1,11 +1,8 @@
 <?php
 
 /**
- * Initialise la base SQLite : exécute les migrations puis les seeds (ordre alphabétique).
- *
- * Usage :
- *   php db/init.php          # crée / met à jour la base
- *   php db/init.php --fresh  # supprime la base et la recrée
+ * Crée la base : migrations puis seeds.
+ * php db/init.php [--fresh]
  */
 
 $ds     = DIRECTORY_SEPARATOR;
@@ -21,12 +18,26 @@ $pdo = new PDO('sqlite:' . $dbFile, null, null, [
 ]);
 $pdo->exec('PRAGMA foreign_keys = ON');
 
+// Une migration déjà appliquée n'est pas relancée
+$pdo->exec('CREATE TABLE IF NOT EXISTS migrations (fichier TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime(\'now\')))');
+$done = $pdo->query('SELECT fichier FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
+
 foreach (['Migrations', 'Seeds'] as $folder) {
 	$files = glob(__DIR__ . $ds . $folder . $ds . '*.sql');
 	sort($files);
 	foreach ($files as $file) {
+		$name = basename($file);
+		if ($folder === 'Migrations' && in_array($name, $done, true)) {
+			continue;
+		}
+
+		$pdo->beginTransaction();
 		$pdo->exec(file_get_contents($file));
-		echo "[$folder] " . basename($file) . " OK\n";
+		if ($folder === 'Migrations') {
+			$pdo->prepare('INSERT INTO migrations (fichier) VALUES (?)')->execute([$name]);
+		}
+		$pdo->commit();
+		echo "[$folder] $name OK\n";
 	}
 }
 

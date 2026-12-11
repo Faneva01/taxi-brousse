@@ -1,8 +1,5 @@
 <?php
-/**
- * Page de confirmation générique.
- * Variables : $heading, $message, $warning (ou null), $blocked (bool), $action, $cancelUrl, $button, $csrf_token
- */
+/** Page de confirmation générique. */
 ?>
 <main class="container">
 	<?php if (!empty($crumbs)) { include __DIR__ . '/partials/breadcrumb.php'; } ?>

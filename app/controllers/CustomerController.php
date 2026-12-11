@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
@@ -135,7 +136,8 @@ class CustomerController
 	/** POST /clients/@id/supprimer */
 	public function delete(int $id): void
 	{
-		if ($this->findOr404($id) === null) {
+		$customer = $this->findOr404($id);
+		if ($customer === null) {
 			return;
 		}
 
@@ -146,6 +148,7 @@ class CustomerController
 		}
 
 		$this->model()->softDelete($id);
+		Audit::log('client.suppression', 'client', $id, trim($customer['nom'] . ' ' . ($customer['prenom'] ?? '')) . ' (suppression logique)');
 		Flash::set('success', 'Client supprimé.');
 		$this->app->redirect(Nav::back('/clients'));
 	}

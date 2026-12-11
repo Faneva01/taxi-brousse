@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\OrderModel;
 use app\utils\Auth;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\ListQuery;
@@ -11,13 +12,8 @@ use app\utils\Nav;
 use flight\Engine;
 
 /**
- * Réservations (Order) et leurs lignes.
- *
- * Règles :
- * - un utilisateur ne voit et ne modifie que SES réservations ; gestionnaire et administrateur voient tout ;
- * - seule une réservation « en attente » peut être modifiée (client, date, lignes) ;
- * - en attente → confirmée : le propriétaire ou le gestionnaire ;
- * - confirmée → terminée, et annulation : gestionnaire / administrateur.
+ * Réservations et leurs lignes.
+ * Un utilisateur ne gère que ses réservations.
  */
 class OrderController
 {
@@ -231,6 +227,7 @@ class OrderController
 		}
 
 		$this->model()->softDelete($id);
+		Audit::log('reservation.suppression', 'reservation', $id, $order['reference'] . ' (suppression logique)');
 		Flash::set('success', 'Réservation supprimée. Un administrateur peut la restaurer depuis la corbeille.');
 		$this->app->redirect(Nav::back('/reservations'));
 	}
@@ -246,7 +243,8 @@ class OrderController
 	/** Ce que l'utilisateur connecté peut faire sur cette réservation (utilisé aussi par la vue). */
 	private function permissions(array $order): array
 	{
-		$mine   = (int) $order['id_user'] === Auth::id() || Auth::can('reservations.toutes');
+		// Compte non vérifié : lecture seule
+		$mine   = ((int) $order['id_user'] === Auth::id() || Auth::can('reservations.toutes')) && Auth::verified();
 		$status = (int) $order['id_statut'];
 
 		return [
@@ -258,10 +256,7 @@ class OrderController
 		];
 	}
 
-	/**
-	 * Réservation visible par l'utilisateur connecté.
-	 * Inexistante → 404 ; réservation d'un autre employé → 403.
-	 */
+	/** Réservation de l'utilisateur, sinon 404 ou 403. */
 	private function findOrFail(int $id): ?array
 	{
 		$order = $this->model()->find($id);
@@ -317,10 +312,7 @@ class OrderController
 		];
 	}
 
-	/**
-	 * Validation côté serveur.
-	 * @return array{0: array, 1: array<int, int>} [erreurs, lignes id_product => quantite]
-	 */
+	/** Validation : retourne [erreurs, lignes]. */
 	private function validate(array $data, ?int $orderId = null): array
 	{
 		$errors = [];
@@ -362,7 +354,7 @@ class OrderController
 			}
 		}
 
-		// Places restantes pour ce départ (le « stock » d'un trajet = places_max par départ)
+		// Places restantes pour ce départ
 		if (!isset($errors['date_depart'])) {
 			foreach ($data['lines'] as $i => $line) {
 				$pid = (int) $line['product'];
@@ -391,7 +383,7 @@ class OrderController
 		}
 
 		$products = (new \app\models\ProductModel($this->app->db()))->activeList();
-		// En modification, un trajet devenu inactif reste affiché s'il est déjà dans la réservation
+		// Garde un trajet inactif s'il est déjà dans la réservation
 		if ($orderId !== null) {
 			$activeIds = array_map('intval', array_column($products, 'id'));
 			foreach ($this->model()->lines($orderId) as $l) {

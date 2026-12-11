@@ -5,12 +5,8 @@ namespace app\models;
 use flight\database\PdoWrapper;
 
 /**
- * Corbeille : éléments supprimés logiquement (deleted_at rempli).
- * L'administrateur peut les restaurer ou les supprimer définitivement.
- *
- * Règle pour les données liées (même logique que les clés étrangères de la base) :
- * - client ou trajet encore utilisé par une réservation : suppression définitive BLOQUÉE (RESTRICT) ;
- * - réservation : ses lignes sont supprimées avec elle (ON DELETE CASCADE).
+ * Corbeille : éléments supprimés logiquement.
+ * Un client ou trajet utilisé ne peut pas être supprimé définitivement.
  */
 class TrashModel
 {
@@ -84,9 +80,7 @@ class TrashModel
 			: 0;
 	}
 
-	/**
-	 * Un trajet ne peut pas être restauré si un trajet identique (mêmes villes, même catégorie) existe déjà.
-	 */
+	/** Vrai si un trajet identique existe déjà. */
 	public function restoreConflict(string $type, int $id): bool
 	{
 		if ($type !== 'trajets') {
@@ -110,10 +104,7 @@ class TrashModel
 		);
 	}
 
-	/**
-	 * Suppression définitive (DELETE). Les clés étrangères de SQLite (PRAGMA foreign_keys = ON)
-	 * bloquent aussi en base si une vérification était oubliée.
-	 */
+	/** Suppression définitive. */
 	public function destroy(string $type, int $id): void
 	{
 		$this->db->runQuery('DELETE FROM ' . self::TYPES[$type]['table'] . ' WHERE id = ? AND deleted_at IS NOT NULL', [$id]);

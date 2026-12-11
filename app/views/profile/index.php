@@ -24,6 +24,34 @@ $formError = function (array $errors): void {
 	<h1>Mon profil</h1>
 	<?php include __DIR__ . '/../partials/flash.php'; ?>
 
+	<?php /* État de l'email */ ?>
+	<?php if ($user['email_verified_at'] === null || $pendingEmail !== null): ?>
+		<div class="alert alert-warning verify-box" role="status">
+			<p>
+				<span aria-hidden="true">⚠</span> <strong>Attention :</strong>
+				<?php if ($pendingEmail !== null): ?>
+					changement d'adresse en attente vers <strong><?= htmlspecialchars($pendingEmail) ?></strong>.
+					Cliquez sur le lien envoyé à cette adresse. En attendant, votre adresse reste <?= htmlspecialchars($user['email']) ?>.
+				<?php else: ?>
+					votre adresse <?= htmlspecialchars($user['email']) ?> n'est pas encore vérifiée.
+					Vous pouvez consulter les données, mais pas créer ni modifier.
+				<?php endif; ?>
+			</p>
+			<div class="verify-actions">
+				<form method="post" action="/profil/verification" data-loading="Envoi…">
+					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+					<button type="submit" class="btn btn-inline">Renvoyer le lien</button>
+				</form>
+				<?php if ($pendingEmail !== null): ?>
+					<form method="post" action="/profil/email/annuler">
+						<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+						<button type="submit" class="btn btn-inline btn-secondary">Annuler le changement</button>
+					</form>
+				<?php endif; ?>
+			</div>
+		</div>
+	<?php endif; ?>
+
 	<div class="profile-grid">
 		<form class="card" method="post" action="/profil" data-loading="Enregistrement…">
 			<h2>Informations</h2>
@@ -35,6 +63,9 @@ $formError = function (array $errors): void {
 			$field($profileErrors, 'prenom', 'Prénom', 'text', (string) $profile['prenom'], 'maxlength="100" autocomplete="given-name"');
 			$field($profileErrors, 'email', 'Email *', 'email', $profile['email'], 'required maxlength="254" autocomplete="email"');
 			$field($profileErrors, 'current_password', "Mot de passe actuel (seulement si vous changez d'email)", 'password', '', 'autocomplete="current-password"');
+			?>
+			<small class="hint">Une nouvelle adresse doit être confirmée par le lien envoyé à cette adresse avant de remplacer l'actuelle.</small>
+			<?php
 			?>
 			<button type="submit" class="btn">Enregistrer</button>
 		</form>

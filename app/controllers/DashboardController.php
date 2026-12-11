@@ -8,13 +8,10 @@ use app\utils\Auth;
 use app\utils\Flash;
 use flight\Engine;
 
-/**
- * Tableau de bord : indicateurs sur une période de départ (du / au dans l'adresse).
- * Un utilisateur simple ne voit que ses propres réservations, comme dans la liste.
- */
+/** Tableau de bord : indicateurs sur une période. */
 class DashboardController
 {
-	private const MAX_DAYS = 92;    // période maximale affichée (environ 3 mois)
+	private const MAX_DAYS = 92;    // environ 3 mois
 	private const DEFAULT_DAYS = 30;
 
 	protected Engine $app;

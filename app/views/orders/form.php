@@ -1,7 +1,7 @@
 <?php
 $err = fn (string $key) => $errors[$key] ?? null;
 
-// Lignes affichées : celles saisies + des lignes vides pour en avoir au moins 3
+// Au moins 3 lignes
 $lines = $order['lines'];
 while (count($lines) < 3) {
 	$lines[] = ['product' => '', 'quantite' => ''];

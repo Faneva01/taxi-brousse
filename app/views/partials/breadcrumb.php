@@ -1,7 +1,5 @@
 <?php
-/**
- * Fil d'Ariane. Variable : $crumbs = [libellé => adresse, ..., libellé de la page actuelle => null]
- */
+/** Fil d'Ariane : $crumbs = [libellé => adresse]. */
 ?>
 <nav class="breadcrumb" aria-label="Fil d'Ariane">
 	<ol>

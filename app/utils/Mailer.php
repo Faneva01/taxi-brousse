@@ -2,11 +2,7 @@
 
 namespace app\utils;
 
-/**
- * Envoi d'e-mail SIMULÉ : le message est écrit à la fin de app/log/mails.log
- * au lieu d'être envoyé. Pour la démonstration, ouvrir ce fichier et cliquer sur le lien.
- * (Pour un envoi réel, il suffirait de remplacer le corps de send() par un appel SMTP.)
- */
+/** Envoi simulé : le message est écrit dans app/log/mails.log. */
 class Mailer
 {
 	public static function send(string $to, string $subject, string $body): void

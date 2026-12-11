@@ -1,9 +1,5 @@
 <?php
-/**
- * Tableau de bord. Chaque indicateur est un lien vers la liste des réservations
- * avec les mêmes filtres : on peut vérifier que les chiffres sont identiques.
- * Le graphique est un SVG produit en PHP : pas de bibliothèque externe (CSP sans CDN).
- */
+/** Tableau de bord : indicateurs et graphique SVG. */
 use app\models\OrderModel;
 
 $money  = fn (int $n) => number_format($n, 0, ',', ' ') . ' Ar';
@@ -11,16 +7,16 @@ $period = ['du' => $from, 'au' => $to];
 $link   = fn (array $extra = []) => '/reservations?' . http_build_query($period + $extra);
 $fr     = fn (string $d) => (new DateTime($d))->format('d/m/Y');
 
-// ---- Graphique : barres du chiffre d'affaires par jour de départ
+// Graphique en barres
 $w = 720; $h = 240; $left = 64; $bottom = 28; $top = 12;
 $max   = max(1, ...array_column($days, 'montant'));
-$step  = 10 ** max(0, (int) floor(log10($max)));          // graduation « ronde »
+$step  = 10 ** max(0, (int) floor(log10($max)));
 $scale = (int) (ceil($max / $step) * $step);
 $n     = count($days);
 $slot  = ($w - $left) / $n;
 $barW  = max(2, $slot * 0.7);
 $y     = fn (int $v) => $top + ($h - $top - $bottom) * (1 - $v / $scale);
-$labelEvery = (int) ceil($n / 10);                        // 10 dates maximum sous l'axe
+$labelEvery = (int) ceil($n / 10);                        // 10 dates max
 ?>
 <main class="container">
 	<div class="page-head">

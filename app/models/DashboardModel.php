@@ -6,11 +6,7 @@ use flight\database\PdoWrapper;
 
 /**
  * Indicateurs du tableau de bord.
- *
- * Les conditions sont les mêmes que celles de la liste des réservations (OrderModel::where) :
- * réservations non supprimées, date de départ entre « du » et « au » inclus,
- * et seulement les siennes pour un utilisateur simple. Les totaux sont donc identiques
- * à ceux de /reservations?du=...&au=... (le lien de chaque indicateur ouvre cette liste).
+ * Mêmes conditions que la liste des réservations.
  */
 class DashboardModel
 {
@@ -21,10 +17,7 @@ class DashboardModel
 		$this->db = $db;
 	}
 
-	/**
-	 * Chiffres de la période : nombre de réservations, chiffre d'affaires (hors annulées),
-	 * réservations en attente. Une seule requête.
-	 */
+	/** Réservations, chiffre d'affaires et en attente sur la période. */
 	public function summary(string $from, string $to, ?int $userId): array
 	{
 		[$where, $params] = $this->where($from, $to, $userId);
@@ -45,7 +38,7 @@ class DashboardModel
 		return array_map('intval', $row->getData());
 	}
 
-	/** Réservations dont le départ est aujourd'hui (tous statuts sauf annulées). */
+	/** Départs du jour (hors annulées). */
 	public function today(string $today, ?int $userId): int
 	{
 		[$where, $params] = $this->where($today, $today, $userId);
@@ -53,10 +46,7 @@ class DashboardModel
 		return (int) $this->db->fetchField("SELECT COUNT(*) FROM orders o WHERE $where AND o.id_statut <> 3", $params);
 	}
 
-	/**
-	 * Chiffre d'affaires et nombre de réservations par jour de départ (hors annulées).
-	 * @return array<string, array{reservations:int, montant:int}> clé AAAA-MM-JJ, chaque jour de la période présent
-	 */
+	/** Chiffre d'affaires par jour (hors annulées). */
 	public function perDay(string $from, string $to, ?int $userId): array
 	{
 		[$where, $params] = $this->where($from, $to, $userId);
@@ -72,7 +62,7 @@ class DashboardModel
 			$params
 		);
 
-		// Tous les jours de la période, même ceux sans réservation (barre à zéro)
+		// Tous les jours, même sans réservation
 		$days = [];
 		for ($d = new \DateTime($from); $d->format('Y-m-d') <= $to; $d->modify('+1 day')) {
 			$days[$d->format('Y-m-d')] = ['reservations' => 0, 'montant' => 0];

@@ -6,17 +6,13 @@ use flight\database\PdoWrapper;
 
 /**
  * Jetons de réinitialisation du mot de passe.
- *
- * - Le jeton envoyé est une chaîne aléatoire de 64 caractères (random_bytes).
- * - En base, on ne stocke que son hash SHA-256 : si la base fuite, les jetons ne sont pas utilisables.
- *   (SHA-256 suffit ici : le jeton est long et aléatoire, il ne peut pas être deviné comme un mot de passe.)
- * - Un jeton expire après VALIDITY_MINUTES et ne sert qu'une fois (used_at).
+ * Jeton haché en base, valable 30 min, usage unique.
  */
 class PasswordResetModel
 {
 	public const VALIDITY_MINUTES = 30;
-	public const MAX_PER_EMAIL    = 3;    // demandes par adresse et par heure
-	public const MAX_PER_IP       = 10;   // demandes par adresse IP et par heure
+	public const MAX_PER_EMAIL    = 3;    // par heure
+	public const MAX_PER_IP       = 10;   // par heure
 
 	private PdoWrapper $db;
 
@@ -25,7 +21,7 @@ class PasswordResetModel
 		$this->db = $db;
 	}
 
-	/** Vrai si l'adresse ou l'IP a déjà fait trop de demandes dans la dernière heure. */
+	/** Trop de demandes en une heure ? */
 	public function tooManyRequests(string $email, string $ip): bool
 	{
 		$since = "datetime('now', '-1 hour')";
@@ -35,18 +31,15 @@ class PasswordResetModel
 		return $byEmail >= self::MAX_PER_EMAIL || $byIp >= self::MAX_PER_IP;
 	}
 
-	/** Enregistre la demande (compte existant ou non) pour la limite. */
+	/** Enregistre la demande. */
 	public function logRequest(string $email, string $ip): void
 	{
 		$this->db->runQuery('INSERT INTO password_reset_requests (email, ip) VALUES (?, ?)', [$email, $ip]);
-		// Ménage : les demandes de plus d'un jour ne servent plus
+		// Efface les vieilles demandes
 		$this->db->runQuery("DELETE FROM password_reset_requests WHERE created_at < datetime('now', '-1 day')");
 	}
 
-	/**
-	 * Crée un jeton pour l'utilisateur et retourne le jeton EN CLAIR (à mettre dans le lien).
-	 * Les anciens jetons encore valides de cet utilisateur sont invalidés : seul le dernier lien marche.
-	 */
+	/** Crée un jeton et le retourne. Les anciens ne marchent plus. */
 	public function create(int $userId): string
 	{
 		$token = bin2hex(random_bytes(32));
@@ -62,11 +55,7 @@ class PasswordResetModel
 		return $token;
 	}
 
-	/**
-	 * État d'un jeton reçu dans le lien : 'valid', 'expired', 'used' ou 'unknown',
-	 * avec la ligne trouvée (null si inconnu).
-	 * @return array{0: string, 1: ?array}
-	 */
+	/** État du jeton : valid, expired, used ou unknown. */
 	public function check(string $token): array
 	{
 		if (preg_match('/^[0-9a-f]{64}$/', $token) !== 1) {
@@ -95,11 +84,7 @@ class PasswordResetModel
 		return ['valid', $row];
 	}
 
-	/**
-	 * Change le mot de passe et « consomme » le jeton, dans une seule transaction.
-	 * La condition used_at IS NULL dans l'UPDATE empêche deux utilisations en même temps :
-	 * si le jeton vient d'être utilisé par une autre requête, rien n'est modifié et on retourne false.
-	 */
+	/** Change le mot de passe et marque le jeton comme utilisé. */
 	public function resetPassword(int $resetId, int $userId, string $password): bool
 	{
 		$this->db->beginTransaction();
@@ -118,7 +103,7 @@ class PasswordResetModel
 			"UPDATE users SET mot_de_passe = ?, updated_at = datetime('now') WHERE id = ?",
 			[password_hash($password, PASSWORD_DEFAULT), $userId]
 		);
-		// Tous les autres liens de ce compte deviennent inutilisables
+		// Les autres liens ne marchent plus
 		$this->db->runQuery("UPDATE password_resets SET used_at = datetime('now') WHERE id_user = ? AND used_at IS NULL", [$userId]);
 
 		$this->db->commit();

@@ -4,19 +4,13 @@ namespace app\controllers;
 
 use app\models\PasswordResetModel;
 use app\models\UserModel;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
 use app\utils\Mailer;
 use flight\Engine;
 
-/**
- * Mot de passe oublié.
- *
- * 1. GET/POST /mot-de-passe-oublie : la personne donne son email. Si un compte actif existe,
- *    un lien contenant un jeton est « envoyé » (écrit dans app/log/mails.log).
- *    Le message affiché est TOUJOURS le même : on ne révèle pas si l'adresse a un compte.
- * 2. GET/POST /reinitialiser?token=... : saisie du nouveau mot de passe si le jeton est valide.
- */
+/** Mot de passe oublié : demande du lien, puis nouveau mot de passe. */
 class PasswordResetController
 {
 	/** Message unique, que le compte existe ou non. */
@@ -60,7 +54,7 @@ class PasswordResetController
 		$resets = new PasswordResetModel($this->app->db());
 		$ip     = (string) $this->app->request()->ip;
 
-		// Limite appliquée de la même façon à une adresse connue ou inconnue
+		// Même limite, compte existant ou non
 		if ($resets->tooManyRequests($email, $ip)) {
 			$this->app->response()->status(429);
 			$this->renderRequest($email, 'Trop de demandes pour le moment. Réessayez dans une heure, ou utilisez le dernier lien reçu.');
@@ -129,12 +123,16 @@ class PasswordResetController
 		}
 
 		if ($resets->resetPassword((int) $row['id'], (int) $row['id_user'], $password) === false) {
-			// Le jeton a été utilisé ou a expiré entre l'affichage et l'envoi
+			// Jeton utilisé ou expiré entre-temps
 			$this->renderReset($token, 'used');
 			return;
 		}
 
-		// Si quelqu'un était connecté dans ce navigateur, on le déconnecte
+		// Journal : l'auteur est le titulaire du compte
+		Audit::log('mot_de_passe.reinitialisation', 'utilisateur', (int) $row['id_user'], 'Par lien envoyé par e-mail',
+			(new UserModel($this->app->db()))->findById((int) $row['id_user']));
+
+		// Déconnexion par sécurité
 		$_SESSION = [];
 		session_regenerate_id(true);
 
@@ -144,7 +142,7 @@ class PasswordResetController
 
 	// ----------------------------------------------------------------
 
-	/** Le jeton peut arriver sous forme de tableau (?token[]=x) : on ne garde que du texte. */
+	/** Jeton en texte seulement. */
 	private function token(mixed $value): string
 	{
 		return is_string($value) ? trim($value) : '';
@@ -168,7 +166,7 @@ class PasswordResetController
 
 	private function renderReset(string $token, string $state, array $errors = []): void
 	{
-		// Le jeton est dans l'adresse : on interdit de l'envoyer dans l'en-tête Referer
+		// Ne pas transmettre le jeton à un autre site
 		$this->app->response()->header('Referrer-Policy', 'no-referrer');
 
 		if ($state !== 'valid') {

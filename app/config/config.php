@@ -54,9 +54,7 @@ $app->set('flight.views.path', __DIR__ . $ds . '..' . $ds . 'views'); // Path to
 $app->set('flight.views.extension', '.php');  // View file extension (e.g., '.php', '.latte')
 $app->set('flight.content_length', false);    // Send content length header. Usually false unless required by proxy
 
-// Adresse publique du site, utilisée dans les liens envoyés par e-mail.
-// Fixée ici (et non lue dans l'en-tête Host de la requête) : un attaquant ne peut pas
-// faire envoyer un lien de réinitialisation qui pointe vers son propre site.
+// Adresse du site pour les liens envoyés par e-mail
 $app->set('app.url', rtrim(getenv('APP_URL') ?: 'http://localhost:8000', '/'));
 
 // Generate a CSP nonce for each request and store in $app
