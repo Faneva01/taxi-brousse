@@ -28,7 +28,7 @@ $field = function (string $name, string $label, string $type, string $autocomple
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
 
 		<?php
-		// Mêmes règles que AuthController::register() (le serveur vérifie en plus l'email unique et la confirmation)
+		// Mêmes règles que le serveur
 		$field('nom', 'Nom', 'text', 'family-name', true, 'maxlength="100"');
 		$field('prenom', 'Prénom', 'text', 'given-name', false, 'maxlength="100"');
 		$field('email', 'Email', 'email', 'email', true, 'maxlength="254"');

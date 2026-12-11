@@ -3,21 +3,19 @@
 namespace app\controllers;
 
 use app\models\OrderModel;
+use app\models\ProductModel;
 use app\utils\Auth;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\FormToken;
 use app\utils\ListQuery;
 use app\utils\Nav;
 use flight\Engine;
 
 /**
- * Réservations (Order) et leurs lignes.
- *
- * Règles :
- * - un utilisateur ne voit et ne modifie que SES réservations ; gestionnaire et administrateur voient tout ;
- * - seule une réservation « en attente » peut être modifiée (client, date, lignes) ;
- * - en attente → confirmée : le propriétaire ou le gestionnaire ;
- * - confirmée → terminée, et annulation : gestionnaire / administrateur.
+ * Réservations et leurs lignes.
+ * Un utilisateur ne gère que ses réservations.
  */
 class OrderController
 {
@@ -31,7 +29,7 @@ class OrderController
 		$this->app = $app;
 	}
 
-	/** GET /reservations?q=...&statut=1&du=AAAA-MM-JJ&au=AAAA-MM-JJ&tri=depart&ordre=desc&page=N */
+	/** GET /reservations?q=...&statut=1&du=AAAA-MM-JJ&au=AAAA-MM-JJ&retard=1&trajet=ID&tri=depart&ordre=desc&page=N */
 	public function index(): void
 	{
 		$model  = $this->model();
@@ -41,6 +39,9 @@ class OrderController
 		$pages  = max(1, (int) ceil($found / self::PER_PAGE));
 		$list->page = min($pages, $list->page);
 		Nav::remember('/reservations', $this->app->request()->url);
+		$trajet = ctype_digit((string) $list->filter('trajet'))
+			? (new ProductModel($this->app->db()))->find((int) $list->filter('trajet'))
+			: null;
 
 		$this->render('orders/index', 'Réservations', [
 			'orders' => $model->search($list, self::PER_PAGE, $userId),
@@ -51,6 +52,7 @@ class OrderController
 			'page'   => $list->page,
 			'pages'  => $pages,
 			'mine'   => $userId !== null,
+			'trajetCode' => $trajet['code'] ?? null,
 		]);
 	}
 
@@ -65,6 +67,7 @@ class OrderController
 		$this->render('orders/show', $order['reference'], [
 			'order'      => $order,
 			'lines'      => $this->model()->lines($id),
+			'history'    => $this->model()->history($id),
 			'can'        => $this->permissions($order),
 			'csrf_token' => Csrf::token(),
 		]);
@@ -92,6 +95,15 @@ class OrderController
 			return;
 		}
 
+		// Même formulaire renvoyé (nouvel essai) : pas de doublon
+		$formId = $this->app->request()->data->form_id;
+		$done   = FormToken::doneUrl($formId);
+		if ($done !== null) {
+			Flash::set('success', 'Cette réservation était déjà enregistrée : rien n\'a été créé en double.');
+			$this->app->redirect($done);
+			return;
+		}
+
 		[$errors, $lines] = $this->validate($data);
 		if ($errors !== []) {
 			$this->renderForm('Nouvelle réservation', '/reservations', $data, $errors);
@@ -99,6 +111,7 @@ class OrderController
 		}
 
 		$id = $this->model()->create((int) $data['id_customer'], Auth::id(), $data['date_depart'], $lines);
+		FormToken::markDone($formId, '/reservations/' . $id);
 		Flash::set('success', 'Réservation créée (en attente). Vérifiez-la puis confirmez-la.');
 		$this->app->redirect('/reservations/' . $id);
 	}
@@ -162,15 +175,15 @@ class OrderController
 			return;
 		}
 
-		$can     = $this->permissions($order);
-		$actions = [
-			'confirmer' => [OrderModel::CONFIRMEE, 'Réservation confirmée.'],
-			'terminer'  => [OrderModel::TERMINEE, 'Réservation marquée comme terminée.'],
-			'annuler'   => [OrderModel::ANNULEE, 'Réservation annulée.'],
+		$messages = [
+			'confirmer' => 'Réservation confirmée.',
+			'terminer'  => 'Réservation marquée comme terminée.',
+			'annuler'   => 'Réservation annulée.',
 		];
 		$action = (string) $post->action;
 
-		if (!isset($actions[$action]) || $can[$action] !== true) {
+		// Transition inconnue, interdite pour ce statut ou pour ce rôle : refus
+		if (!isset(OrderModel::TRANSITIONS[$action]) || $this->permissions($order)[$action] !== true) {
 			$this->app->forbidden();
 			return;
 		}
@@ -181,8 +194,13 @@ class OrderController
 			return;
 		}
 
-		$this->model()->setStatus($id, $actions[$action][0]);
-		Flash::set('success', $actions[$action][1]);
+		$from = (int) $order['id_statut'];
+		$to   = OrderModel::TRANSITIONS[$action]['vers'];
+		if ($this->model()->setStatus($id, $from, $to, (int) Auth::id())) {
+			Flash::set('success', $messages[$action]);
+		} else {
+			Flash::set('error', 'Le statut a été modifié entre-temps. Vérifiez la réservation.');
+		}
 		$this->app->redirect('/reservations/' . $id);
 	}
 
@@ -231,6 +249,7 @@ class OrderController
 		}
 
 		$this->model()->softDelete($id);
+		Audit::log('reservation.suppression', 'reservation', $id, $order['reference'] . ' (suppression logique)');
 		Flash::set('success', 'Réservation supprimée. Un administrateur peut la restaurer depuis la corbeille.');
 		$this->app->redirect(Nav::back('/reservations'));
 	}
@@ -246,22 +265,21 @@ class OrderController
 	/** Ce que l'utilisateur connecté peut faire sur cette réservation (utilisé aussi par la vue). */
 	private function permissions(array $order): array
 	{
-		$mine   = (int) $order['id_user'] === Auth::id() || Auth::can('reservations.toutes');
+		// Compte non vérifié : lecture seule
+		$mine   = ((int) $order['id_user'] === Auth::id() || Auth::can('reservations.toutes')) && Auth::verified();
 		$status = (int) $order['id_statut'];
+		$from   = fn (string $action) => in_array($status, OrderModel::TRANSITIONS[$action]['de'], true);
 
 		return [
 			'modifier'  => $mine && $status === OrderModel::EN_ATTENTE,
-			'confirmer' => $mine && $status === OrderModel::EN_ATTENTE,
-			'terminer'  => Auth::can('reservations.terminer') && $status === OrderModel::CONFIRMEE,
-			'annuler'   => Auth::can('reservations.annuler') && in_array($status, [OrderModel::EN_ATTENTE, OrderModel::CONFIRMEE], true),
+			'confirmer' => $mine && $from('confirmer'),
+			'terminer'  => Auth::can('reservations.terminer') && $from('terminer'),
+			'annuler'   => Auth::can('reservations.annuler') && $from('annuler'),
 			'supprimer' => Auth::can('reservations.supprimer') && $status === OrderModel::ANNULEE,
 		];
 	}
 
-	/**
-	 * Réservation visible par l'utilisateur connecté.
-	 * Inexistante → 404 ; réservation d'un autre employé → 403.
-	 */
+	/** Réservation de l'utilisateur, sinon 404 ou 403. */
 	private function findOrFail(int $id): ?array
 	{
 		$order = $this->model()->find($id);
@@ -317,10 +335,7 @@ class OrderController
 		];
 	}
 
-	/**
-	 * Validation côté serveur.
-	 * @return array{0: array, 1: array<int, int>} [erreurs, lignes id_product => quantite]
-	 */
+	/** Validation : retourne [erreurs, lignes]. */
 	private function validate(array $data, ?int $orderId = null): array
 	{
 		$errors = [];
@@ -362,7 +377,7 @@ class OrderController
 			}
 		}
 
-		// Places restantes pour ce départ (le « stock » d'un trajet = places_max par départ)
+		// Places restantes pour ce départ
 		if (!isset($errors['date_depart'])) {
 			foreach ($data['lines'] as $i => $line) {
 				$pid = (int) $line['product'];
@@ -391,7 +406,7 @@ class OrderController
 		}
 
 		$products = (new \app\models\ProductModel($this->app->db()))->activeList();
-		// En modification, un trajet devenu inactif reste affiché s'il est déjà dans la réservation
+		// Garde un trajet inactif s'il est déjà dans la réservation
 		if ($orderId !== null) {
 			$activeIds = array_map('intval', array_column($products, 'id'));
 			foreach ($this->model()->lines($orderId) as $l) {

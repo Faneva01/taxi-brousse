@@ -78,4 +78,26 @@
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>
+
+	<h2>Historique des statuts</h2>
+	<?php if ($history === []): ?>
+		<p class="hint">Aucun changement enregistré (réservation créée avant l'historique).</p>
+	<?php else: ?>
+		<ol class="timeline">
+			<?php foreach ($history as $h): ?>
+				<li>
+					<time><?= htmlspecialchars($h['created_at']) ?></time>
+					<span>
+						<?php if ($h['ancien_statut'] === null): ?>
+							Créée :
+						<?php else: ?>
+							<?php $statusId = $h['ancien_statut']; include __DIR__ . '/../partials/status.php'; ?> →
+						<?php endif; ?>
+						<?php $statusId = $h['nouveau_statut']; include __DIR__ . '/../partials/status.php'; ?>
+					</span>
+					<span class="hint">par <?= htmlspecialchars($h['auteur']) ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+	<?php endif; ?>
 </main>

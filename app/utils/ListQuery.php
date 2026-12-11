@@ -3,11 +3,8 @@
 namespace app\utils;
 
 /**
- * Paramètres d'une liste lus dans l'adresse : recherche (q), tri (tri, ordre), filtres, page.
- * Ex : /reservations?q=rakoto&statut=2&tri=date&ordre=desc&page=2
- *
- * Sécurité : le tri n'accepte que les colonnes de la liste blanche $sortable
- * (on ne met jamais une valeur de l'adresse directement dans ORDER BY).
+ * Recherche, tri, filtres et page lus dans l'adresse.
+ * Le tri n'accepte que les colonnes autorisées.
  */
 class ListQuery
 {
@@ -21,14 +18,11 @@ class ListQuery
 	/** @var array<string, string> clé de tri => expression SQL */
 	private array $sortable;
 
-	/**
-	 * @param array<string, string> $sortable    clé => expression SQL (liste blanche)
-	 * @param string[]              $filterKeys  noms des filtres acceptés
-	 */
+	/** $sortable : colonnes autorisées ; $filterKeys : filtres acceptés. */
 	public function __construct(array $query, array $sortable, string $defaultSort, string $defaultDir = 'asc', array $filterKeys = [])
 	{
 		$this->sortable = $sortable;
-		// Un paramètre peut arriver sous forme de tableau (?tri[]=x) : on ne garde que le texte
+		// Texte seulement (pas de tableau)
 		$get = fn (string $key) => is_string($query[$key] ?? null) ? trim($query[$key]) : '';
 
 		$this->q    = mb_substr($get('q'), 0, 100);
@@ -44,10 +38,7 @@ class ListQuery
 		}
 	}
 
-	/**
-	 * Clause ORDER BY sûre (+ id pour un ordre stable entre les pages).
-	 * Le sens (ASC / DESC) s'applique à chaque colonne d'une expression multiple.
-	 */
+	/** Clause ORDER BY sûre. */
 	public function orderBy(string $idColumn = 'id'): string
 	{
 		$dir     = strtoupper($this->dir);

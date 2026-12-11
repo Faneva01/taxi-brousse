@@ -3,12 +3,10 @@
 namespace app\middlewares;
 
 use app\utils\Auth;
+use app\utils\Flash;
 use flight\Engine;
 
-/**
- * Vérifie, côté serveur et avant le contrôleur, que le rôle de l'utilisateur autorise l'action.
- * Usage dans routes.php : ->addMiddleware(new RoleMiddleware($app, 'clients.supprimer'))
- */
+/** Vérifie que le rôle autorise l'action. */
 class RoleMiddleware
 {
 	protected Engine $app;
@@ -24,6 +22,14 @@ class RoleMiddleware
 	{
 		if (Auth::user() === null) {
 			$this->app->redirect('/login');
+			exit;
+		}
+
+		// Email non vérifié : lecture seule
+		$write = Auth::can($this->action) === false || $this->app->request()->method === 'POST';
+		if (Auth::roleAllows($this->action) && Auth::verified() === false && $write) {
+			Flash::set('error', 'Vérifiez d\'abord votre adresse e-mail : avant cela, vous pouvez seulement consulter les données.');
+			$this->app->redirect('/profil');
 			exit;
 		}
 

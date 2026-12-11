@@ -1,0 +1,71 @@
+<?php
+/** Textes en français (langue par défaut). */
+return [
+	// Menu et barre du haut
+	'menu.tableau'      => 'Tableau de bord',
+	'menu.clients'      => 'Clients',
+	'menu.trajets'      => 'Trajets',
+	'menu.reservations' => 'Réservations',
+	'menu.corbeille'    => 'Corbeille',
+	'menu.comptes'      => 'Comptes',
+	'menu.journal'      => 'Journal',
+	'menu.profil'       => 'Mon profil',
+	'menu.deconnexion'  => 'Déconnexion',
+	'verif.titre'       => 'Adresse e-mail non vérifiée :',
+	'verif.texte'       => 'consultation seulement.',
+	'verif.lien'        => 'Vérifier mon adresse',
+
+	// Tableau de bord
+	'tb.mes'          => '(mes réservations)',
+	'tb.nouvelle'     => '+ Nouvelle réservation',
+	'tb.du'           => 'Départs du',
+	'tb.au'           => 'au',
+	'tb.afficher'     => 'Afficher',
+	'tb.mois'         => 'Ce mois-ci',
+	'tb.aujourdhui'   => "Départs aujourd'hui",
+	'tb.hors_annul'   => 'hors annulées',
+	'tb.periode'      => 'Réservations de la période',
+	'tb.tous_statuts' => 'tous statuts',
+	'tb.ca'           => "Chiffre d'affaires",
+	'tb.attente'      => 'En attente',
+	'tb.a_confirmer'  => 'à confirmer',
+	'tb.graphique'    => "Chiffre d'affaires par jour de départ",
+	'tb.graph_aide'   => 'Du %s au %s, réservations annulées exclues.',
+	'tb.vide'         => "Aucune réservation sur cette période. Choisissez d'autres dates.",
+	'tb.tableau'      => 'Voir les chiffres en tableau',
+	'tb.jour'         => 'Jour de départ',
+	'tb.montant'      => 'Montant',
+
+	// Alertes
+	'alerte.titre'        => 'Alertes',
+	'alerte.retard'       => 'En retard :',
+	'alerte.retard.un'    => '1 réservation en attente ou confirmée dont le départ est passé.',
+	'alerte.retard.plus'  => '%d réservations en attente ou confirmées dont le départ est passé.',
+	'alerte.voir_liste'   => 'Voir la liste',
+	'alerte.stock'        => 'Stock bas :',
+	'alerte.depart'       => 'départ le %s',
+	'alerte.complet'      => 'complet',
+	'alerte.place'        => '1 place restante',
+	'alerte.places'       => '%d places restantes',
+	'alerte.voir_resa'    => 'Voir les réservations',
+
+	// Profil
+	'profil.infos'        => 'Informations',
+	'profil.enregistrer'  => 'Enregistrer',
+	'profil.mdp'          => 'Mot de passe',
+	'profil.changer_mdp'  => 'Changer le mot de passe',
+	'pref.titre'          => 'Préférences',
+	'pref.aide'           => 'Gardées sur votre compte : vous les retrouvez sur tout appareil.',
+	'pref.langue'         => 'Langue',
+	'pref.notifications'  => 'Afficher les alertes du tableau de bord (stock bas, retards)',
+	'pref.enregistrer'    => 'Enregistrer les préférences',
+	'pref.ok'             => 'Préférences enregistrées.',
+	'pref.erreur'         => 'Langue inconnue.',
+
+	// Perte de connexion
+	'reseau.hors_ligne'      => 'Hors ligne.',
+	'reseau.hors_ligne_aide' => 'Vous pouvez continuer à remplir : rien ne sera envoyé avant le retour du réseau.',
+	'reseau.echec'           => "Pas de connexion : rien n'a été envoyé.",
+	'reseau.echec_aide'      => 'Votre saisie est gardée. Réessayez quand le réseau revient.',
+	'reseau.reessayer'       => 'Réessayer',
+];

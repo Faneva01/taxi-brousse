@@ -19,6 +19,8 @@
 		<input type="password" id="password" name="password"
 			autocomplete="current-password" required>
 
+		<a href="/mot-de-passe-oublie" class="forgot">Mot de passe oublié ?</a>
+
 		<button type="submit" class="btn">Se connecter</button>
 		<a href="/inscription" class="inscrire">Pas encore de compte ? S'inscrire</a>
 	</form>

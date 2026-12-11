@@ -6,14 +6,13 @@ use flight\database\PdoWrapper;
 
 /**
  * Indicateurs du tableau de bord.
- *
- * Les conditions sont les mêmes que celles de la liste des réservations (OrderModel::where) :
- * réservations non supprimées, date de départ entre « du » et « au » inclus,
- * et seulement les siennes pour un utilisateur simple. Les totaux sont donc identiques
- * à ceux de /reservations?du=...&au=... (le lien de chaque indicateur ouvre cette liste).
+ * Mêmes conditions que la liste des réservations.
  */
 class DashboardModel
 {
+	/** Seuil de stock bas : 3 places restantes ou moins. */
+	public const STOCK_BAS = 3;
+
 	private PdoWrapper $db;
 
 	public function __construct(PdoWrapper $db)
@@ -21,10 +20,7 @@ class DashboardModel
 		$this->db = $db;
 	}
 
-	/**
-	 * Chiffres de la période : nombre de réservations, chiffre d'affaires (hors annulées),
-	 * réservations en attente. Une seule requête.
-	 */
+	/** Réservations, chiffre d'affaires et en attente sur la période. */
 	public function summary(string $from, string $to, ?int $userId): array
 	{
 		[$where, $params] = $this->where($from, $to, $userId);
@@ -45,7 +41,7 @@ class DashboardModel
 		return array_map('intval', $row->getData());
 	}
 
-	/** Réservations dont le départ est aujourd'hui (tous statuts sauf annulées). */
+	/** Départs du jour (hors annulées). */
 	public function today(string $today, ?int $userId): int
 	{
 		[$where, $params] = $this->where($today, $today, $userId);
@@ -53,10 +49,7 @@ class DashboardModel
 		return (int) $this->db->fetchField("SELECT COUNT(*) FROM orders o WHERE $where AND o.id_statut <> 3", $params);
 	}
 
-	/**
-	 * Chiffre d'affaires et nombre de réservations par jour de départ (hors annulées).
-	 * @return array<string, array{reservations:int, montant:int}> clé AAAA-MM-JJ, chaque jour de la période présent
-	 */
+	/** Chiffre d'affaires par jour (hors annulées). */
 	public function perDay(string $from, string $to, ?int $userId): array
 	{
 		[$where, $params] = $this->where($from, $to, $userId);
@@ -72,7 +65,7 @@ class DashboardModel
 			$params
 		);
 
-		// Tous les jours de la période, même ceux sans réservation (barre à zéro)
+		// Tous les jours, même sans réservation
 		$days = [];
 		for ($d = new \DateTime($from); $d->format('Y-m-d') <= $to; $d->modify('+1 day')) {
 			$days[$d->format('Y-m-d')] = ['reservations' => 0, 'montant' => 0];
@@ -82,6 +75,42 @@ class DashboardModel
 		}
 
 		return $days;
+	}
+
+	/**
+	 * Alerte stock bas : départs des 7 prochains jours avec peu de places restantes.
+	 * Même seuil pour tous les trajets (STOCK_BAS).
+	 */
+	public function lowStock(string $now, string $today): array
+	{
+		return $this->db->fetchAll(
+			'SELECT p.id, p.code, p.ville_depart, p.ville_arrivee, o.date_depart,
+				p.places_max - SUM(l.quantite) AS restantes
+			FROM order_lines l
+			JOIN orders o ON o.id = l.id_order
+			JOIN products p ON p.id = l.id_product
+			WHERE o.deleted_at IS NULL AND p.deleted_at IS NULL
+				AND o.id_statut <> 3
+				AND o.date_depart >= ? AND o.date_depart < date(?, \'+7 days\')
+			GROUP BY p.id, o.date_depart
+			HAVING p.places_max - SUM(l.quantite) <= ' . self::STOCK_BAS . '
+			ORDER BY o.date_depart
+			LIMIT 10',
+			[$now, $today]
+		);
+	}
+
+	/** Alerte retard : réservations en attente ou confirmées dont le départ est passé. */
+	public function late(string $now, ?int $userId): int
+	{
+		$sql    = 'SELECT COUNT(*) FROM orders o WHERE o.deleted_at IS NULL AND o.id_statut IN (1, 2) AND o.date_depart < ?';
+		$params = [$now];
+		if ($userId !== null) {
+			$sql     .= ' AND o.id_user = ?';
+			$params[] = $userId;
+		}
+
+		return (int) $this->db->fetchField($sql, $params);
 	}
 
 	private function where(string $from, string $to, ?int $userId): array

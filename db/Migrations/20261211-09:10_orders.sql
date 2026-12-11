@@ -11,7 +11,7 @@ INSERT OR IGNORE INTO order_status (id, libelle) VALUES
     (3, 'annulee'),
     (4, 'terminee');
 
--- Order = réservation saisie par un employé (users) pour un voyageur (customers)
+-- Réservation
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reference TEXT NOT NULL UNIQUE,                  -- ex : RES-20261211-0001

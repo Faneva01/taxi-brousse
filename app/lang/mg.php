@@ -1,0 +1,71 @@
+<?php
+/** Textes amin'ny teny malagasy. Texte manquant : le français est affiché. */
+return [
+	// Menu et barre du haut
+	'menu.tableau'      => 'Tabilao fanaraha-maso',
+	'menu.clients'      => 'Mpanjifa',
+	'menu.trajets'      => 'Dia',
+	'menu.reservations' => 'Famandrihana',
+	'menu.corbeille'    => 'Fako',
+	'menu.comptes'      => 'Kaonty',
+	'menu.journal'      => 'Rakitra',
+	'menu.profil'       => 'Ny momba ahy',
+	'menu.deconnexion'  => 'Hivoaka',
+	'verif.titre'       => 'Adiresy mailaka tsy voamarina :',
+	'verif.texte'       => 'azo jerena ihany.',
+	'verif.lien'        => 'Hamarino ny adiresiko',
+
+	// Tableau de bord
+	'tb.mes'          => '(ny famandrihako)',
+	'tb.nouvelle'     => '+ Famandrihana vaovao',
+	'tb.du'           => 'Fiaingana nanomboka ny',
+	'tb.au'           => "hatramin'ny",
+	'tb.afficher'     => 'Asehoy',
+	'tb.mois'         => 'Ity volana ity',
+	'tb.aujourdhui'   => 'Fiaingana anio',
+	'tb.hors_annul'   => 'tsy tafiditra ny nofoanana',
+	'tb.periode'      => "Famandrihana amin'ny fe-potoana",
+	'tb.tous_statuts' => 'toe-javatra rehetra',
+	'tb.ca'           => 'Vola miditra',
+	'tb.attente'      => 'Miandry',
+	'tb.a_confirmer'  => 'hamafisina',
+	'tb.graphique'    => "Vola miditra isan'andro fiaingana",
+	'tb.graph_aide'   => "Nanomboka ny %s ka hatramin'ny %s, tsy tafiditra ny famandrihana nofoanana.",
+	'tb.vide'         => "Tsy misy famandrihana amin'ity fe-potoana ity. Misafidiana daty hafa.",
+	'tb.tableau'      => "Jereo amin'ny tabilao ny isa",
+	'tb.jour'         => 'Andro fiaingana',
+	'tb.montant'      => 'Sandany',
+
+	// Alertes
+	'alerte.titre'        => 'Fampitandremana',
+	'alerte.retard'       => 'Tara :',
+	'alerte.retard.un'    => 'Famandrihana 1 miandry na voamafy nefa efa lasa ny fiaingana.',
+	'alerte.retard.plus'  => 'Famandrihana %d miandry na voamafy nefa efa lasa ny fiaingana.',
+	'alerte.voir_liste'   => 'Jereo ny lisitra',
+	'alerte.stock'        => 'Toerana vitsy :',
+	'alerte.depart'       => 'fiaingana ny %s',
+	'alerte.complet'      => 'feno',
+	'alerte.place'        => 'toerana 1 sisa',
+	'alerte.places'       => 'toerana %d sisa',
+	'alerte.voir_resa'    => 'Jereo ny famandrihana',
+
+	// Profil
+	'profil.infos'        => 'Mombamomba',
+	'profil.enregistrer'  => 'Tehirizo',
+	'profil.mdp'          => 'Teny miafina',
+	'profil.changer_mdp'  => 'Ovay ny teny miafina',
+	'pref.titre'          => 'Safidy',
+	'pref.aide'           => "Voatahiry ao amin'ny kaontinao : hitanao amin'ny fitaovana rehetra.",
+	'pref.langue'         => 'Fiteny',
+	'pref.notifications'  => "Asehoy ny fampitandremana ao amin'ny tabilao (toerana vitsy, tara)",
+	'pref.enregistrer'    => 'Tehirizo ny safidy',
+	'pref.ok'             => 'Voatahiry ny safidy.',
+	'pref.erreur'         => 'Fiteny tsy fantatra.',
+
+	// Perte de connexion
+	'reseau.hors_ligne'      => 'Tsy misy tambajotra.',
+	'reseau.hors_ligne_aide' => 'Afaka manohy mameno ianao : tsy misy alefa raha tsy miverina ny tambajotra.',
+	'reseau.echec'           => 'Tsy misy tambajotra : tsy nisy nalefa.',
+	'reseau.echec_aide'      => 'Voatahiry ny nosoratanao. Andramo indray rehefa miverina ny tambajotra.',
+	'reseau.reessayer'       => 'Andramo indray',
+];

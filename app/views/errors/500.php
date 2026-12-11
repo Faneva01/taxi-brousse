@@ -1,9 +1,5 @@
 <?php
-/**
- * Page d'erreur 500 affichée par Tracy en mode production.
- * Page autonome (sans layout) : elle doit s'afficher même si le reste de l'application a planté.
- * Aucun détail technique : l'erreur complète est enregistrée dans app/log/.
- */
+/** Page d'erreur 500, sans détail technique. */
 http_response_code(500);
 ?>
 <!DOCTYPE html>

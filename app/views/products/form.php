@@ -30,6 +30,7 @@ $catError = $errors['id_categorie'] ?? null;
 		<?php endif; ?>
 
 		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+		<input type="hidden" name="form_id" value="<?= \app\utils\FormToken::current() ?>">
 
 		<?php
 		$field('ville_depart', 'Ville de départ', 'text', true, '', 'minlength="2" maxlength="60"');

@@ -16,7 +16,9 @@ $path = '/clients';
 	<?php if ($total === 0): ?>
 		<div class="empty">
 			<p>Aucun client enregistré pour le moment.</p>
-			<a href="/clients/nouveau" class="btn btn-inline">Ajouter le premier client</a>
+			<?php if (Auth::can('clients.creer')): ?>
+				<a href="/clients/nouveau" class="btn btn-inline">Ajouter le premier client</a>
+			<?php endif; ?>
 		</div>
 	<?php else: ?>
 		<form class="filters" method="get" action="<?= $path ?>" role="search">

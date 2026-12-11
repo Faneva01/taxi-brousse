@@ -17,7 +17,7 @@
  *         Application Environment            *
  **********************************************/
 // Set your timezone (e.g., 'America/New_York', 'UTC')
-date_default_timezone_set('UTC');
+date_default_timezone_set('Indian/Antananarivo'); // heure des départs
 
 // Error reporting level (E_ALL recommended for development)
 error_reporting(E_ALL);
@@ -53,6 +53,9 @@ $app->set('flight.handle_errors', false);     // Let Tracy handle errors if fals
 $app->set('flight.views.path', __DIR__ . $ds . '..' . $ds . 'views'); // Path to views/templates
 $app->set('flight.views.extension', '.php');  // View file extension (e.g., '.php', '.latte')
 $app->set('flight.content_length', false);    // Send content length header. Usually false unless required by proxy
+
+// Adresse du site pour les liens envoyés par e-mail
+$app->set('app.url', rtrim(getenv('APP_URL') ?: 'http://localhost:8000', '/'));
 
 // Generate a CSP nonce for each request and store in $app
 $nonce = bin2hex(random_bytes(16));

@@ -5,12 +5,8 @@ namespace app\models;
 use flight\database\PdoWrapper;
 
 /**
- * Corbeille : éléments supprimés logiquement (deleted_at rempli).
- * L'administrateur peut les restaurer ou les supprimer définitivement.
- *
- * Règle pour les données liées (même logique que les clés étrangères de la base) :
- * - client ou trajet encore utilisé par une réservation : suppression définitive BLOQUÉE (RESTRICT) ;
- * - réservation : ses lignes sont supprimées avec elle (ON DELETE CASCADE).
+ * Corbeille : éléments supprimés logiquement.
+ * Un client ou trajet utilisé ne peut pas être supprimé définitivement.
  */
 class TrashModel
 {
@@ -85,14 +81,24 @@ class TrashModel
 	}
 
 	/**
-	 * Un trajet ne peut pas être restauré si un trajet identique (mêmes villes, même catégorie) existe déjà.
+	 * Raison qui empêche la restauration, ou null si elle est possible.
+	 * Règle : on restaure un seul élément, jamais ses données liées.
 	 */
-	public function restoreConflict(string $type, int $id): bool
+	public function restoreProblem(string $type, int $id): ?string
 	{
-		if ($type !== 'trajets') {
-			return false;
+		if ($type === 'trajets') {
+			return $this->trajetConflict($id) ? 'un trajet identique existe déjà.' : null;
+		}
+		if ($type === 'reservations') {
+			return $this->reservationProblem($id);
 		}
 
+		return null;
+	}
+
+	/** Vrai si un trajet identique existe déjà. */
+	private function trajetConflict(int $id): bool
+	{
 		return (int) $this->db->fetchField(
 			'SELECT COUNT(*) FROM products p
 			JOIN products d ON d.id = ?
@@ -100,6 +106,46 @@ class TrashModel
 				AND p.ville_depart = d.ville_depart COLLATE NOCASE AND p.ville_arrivee = d.ville_arrivee COLLATE NOCASE',
 			[$id]
 		) > 0;
+	}
+
+	/** Une réservation revient seulement si son client existe, et si ses trajets et ses places sont encore là. */
+	private function reservationProblem(int $id): ?string
+	{
+		$order = $this->db->fetchRow(
+			'SELECT o.date_depart, o.id_statut, c.deleted_at AS client_supprime
+			FROM orders o JOIN customers c ON c.id = o.id_customer
+			WHERE o.id = ?',
+			[$id]
+		)->getData();
+
+		if ($order['client_supprime'] !== null) {
+			return 'son client est dans la corbeille. Restaurez d\'abord le client.';
+		}
+
+		// Une réservation annulée ou terminée est de l'historique : pas de place à vérifier
+		$status = (int) $order['id_statut'];
+		if ($status === OrderModel::ANNULEE || $status === OrderModel::TERMINEE) {
+			return null;
+		}
+
+		$lines = $this->db->fetchAll(
+			'SELECT l.id_product, l.quantite, p.code, p.places_max, p.deleted_at
+			FROM order_lines l JOIN products p ON p.id = l.id_product
+			WHERE l.id_order = ?',
+			[$id]
+		);
+		$orders = new OrderModel($this->db);
+		foreach ($lines as $line) {
+			if ($line['deleted_at'] !== null) {
+				return 'le trajet ' . $line['code'] . ' est dans la corbeille. Restaurez d\'abord le trajet.';
+			}
+			$taken = $orders->seatsTaken((int) $line['id_product'], $order['date_depart'], $id);
+			if ($taken + (int) $line['quantite'] > (int) $line['places_max']) {
+				return 'plus assez de places sur ' . $line['code'] . ' pour ce départ.';
+			}
+		}
+
+		return null;
 	}
 
 	public function restore(string $type, int $id): void
@@ -110,10 +156,7 @@ class TrashModel
 		);
 	}
 
-	/**
-	 * Suppression définitive (DELETE). Les clés étrangères de SQLite (PRAGMA foreign_keys = ON)
-	 * bloquent aussi en base si une vérification était oubliée.
-	 */
+	/** Suppression définitive. */
 	public function destroy(string $type, int $id): void
 	{
 		$this->db->runQuery('DELETE FROM ' . self::TYPES[$type]['table'] . ' WHERE id = ? AND deleted_at IS NOT NULL', [$id]);

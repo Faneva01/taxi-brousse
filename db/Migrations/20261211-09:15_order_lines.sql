@@ -1,4 +1,4 @@
--- OrderLine = une ligne de réservation : un trajet, un nombre de places, le prix au moment de la réservation
+-- Ligne de réservation : un trajet, un nombre de places, le prix payé
 CREATE TABLE IF NOT EXISTS order_lines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_order INTEGER NOT NULL,

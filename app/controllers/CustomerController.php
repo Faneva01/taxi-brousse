@@ -3,8 +3,10 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\utils\Audit;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\FormToken;
 use app\utils\ListQuery;
 use app\utils\Nav;
 use flight\Engine;
@@ -70,6 +72,15 @@ class CustomerController
 			return;
 		}
 
+		// Même formulaire renvoyé (nouvel essai) : pas de doublon
+		$formId = $this->app->request()->data->form_id;
+		$done   = FormToken::doneUrl($formId);
+		if ($done !== null) {
+			Flash::set('success', 'Ce client était déjà enregistré : rien n\'a été créé en double.');
+			$this->app->redirect($done);
+			return;
+		}
+
 		$errors = $this->validate($data);
 		if ($errors !== []) {
 			$this->renderForm('Nouveau client', '/clients', $data, $errors);
@@ -77,6 +88,7 @@ class CustomerController
 		}
 
 		$id = $this->model()->create($data);
+		FormToken::markDone($formId, '/clients/' . $id);
 		Flash::set('success', 'Client créé.');
 		$this->app->redirect('/clients/' . $id);
 	}
@@ -135,7 +147,8 @@ class CustomerController
 	/** POST /clients/@id/supprimer */
 	public function delete(int $id): void
 	{
-		if ($this->findOr404($id) === null) {
+		$customer = $this->findOr404($id);
+		if ($customer === null) {
 			return;
 		}
 
@@ -146,6 +159,7 @@ class CustomerController
 		}
 
 		$this->model()->softDelete($id);
+		Audit::log('client.suppression', 'client', $id, trim($customer['nom'] . ' ' . ($customer['prenom'] ?? '')) . ' (suppression logique)');
 		Flash::set('success', 'Client supprimé.');
 		$this->app->redirect(Nav::back('/clients'));
 	}

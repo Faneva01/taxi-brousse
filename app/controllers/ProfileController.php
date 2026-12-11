@@ -2,19 +2,19 @@
 
 namespace app\controllers;
 
+use app\models\EmailVerificationModel;
 use app\models\UserModel;
+use app\utils\Audit;
 use app\utils\Auth;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\Lang;
+use app\utils\Mailer;
 use flight\Engine;
 
 /**
- * Profil de l'utilisateur connecté : nom, prénom, email, mot de passe.
- *
- * Sécurité :
- * - on ne lit que nom, prenom, email (et les mots de passe) : un champ « role » ou « id_role »
- *   ajouté à la requête est ignoré, le rôle ne peut donc pas être modifié ici ;
- * - changer d'email ou de mot de passe demande le mot de passe actuel (vérification supplémentaire).
+ * Profil : nom, prénom, email, mot de passe, préférences.
+ * Le rôle n'est jamais lu ici.
  */
 class ProfileController
 {
@@ -74,14 +74,38 @@ class ProfileController
 			return;
 		}
 
-		$model->updateProfile((int) $user['id'], $data['nom'], $data['prenom'], $data['email']);
-
-		// La session affiche le nom dans la barre du haut : on la met à jour
+		// L'email ne change qu'après confirmation
+		$model->updateProfile((int) $user['id'], $data['nom'], $data['prenom'], $user['email']);
 		$_SESSION['user']['nom']    = $data['nom'];
 		$_SESSION['user']['prenom'] = $data['prenom'];
-		$_SESSION['user']['email']  = $data['email'];
 
-		Flash::set('success', 'Profil mis à jour.');
+		if ($emailChanged === false) {
+			Flash::set('success', 'Profil mis à jour.');
+			$this->app->redirect('/profil');
+			return;
+		}
+
+		$verifications = new EmailVerificationModel($this->app->db());
+		if ($verifications->tooManyRequests((int) $user['id'])) {
+			Flash::set('error', "Trop de liens envoyés en une heure : l'adresse n'a pas été changée. Réessayez plus tard.");
+			$this->app->redirect('/profil');
+			return;
+		}
+
+		$name  = trim($data['prenom'] . ' ' . $data['nom']);
+		$token = $verifications->create((int) $user['id'], $data['email']);
+		EmailVerificationController::sendLink($this->app, $data['email'], $name, $token, true);
+		// Prévenir l'ancienne adresse
+		Mailer::send($user['email'], "Taxi-brousse : demande de changement d'adresse", implode("\n", [
+			"Bonjour $name,",
+			'',
+			"Une demande de changement d'adresse vers " . $data['email'] . ' a été faite sur votre compte.',
+			"Votre adresse actuelle reste active tant que la nouvelle n'est pas confirmée.",
+			"Si vous n'êtes pas à l'origine de cette demande, changez votre mot de passe.",
+		]));
+
+		Flash::set('success', 'Un lien de confirmation a été envoyé à ' . $data['email']
+			. ". Votre adresse actuelle reste active jusqu'au clic sur ce lien.");
 		$this->app->redirect('/profil');
 	}
 
@@ -120,24 +144,48 @@ class ProfileController
 		}
 
 		(new UserModel($this->app->db()))->updatePassword((int) $user['id'], $new);
-		session_regenerate_id(true); // nouvel identifiant de session après un changement sensible
+		session_regenerate_id(true);
+		Audit::log('mot_de_passe.modification', 'utilisateur', (int) $user['id']);
 
 		Flash::set('success', 'Mot de passe modifié.');
 		$this->app->redirect('/profil');
 	}
 
+	/** POST /profil/preferences : langue et notifications, gardées en base */
+	public function updatePreferences(): void
+	{
+		$user   = $this->currentUser();
+		$post   = $this->app->request()->data;
+		$langue = is_string($post->langue) ? $post->langue : '';
+
+		if (Csrf::isValid($post->csrf_token) === false) {
+			Flash::set('error', 'Session expirée, veuillez réessayer.');
+		} elseif (isset(Lang::LANGUES[$langue]) === false) {
+			Flash::set('error', Lang::t('pref.erreur'));
+		} else {
+			$notifications = $post->notifications === '1';
+			(new UserModel($this->app->db()))->savePreferences((int) $user['id'], $langue, $notifications);
+			$_SESSION['user']['langue']        = $langue;
+			$_SESSION['user']['notifications'] = $notifications;
+			Flash::set('success', Lang::t('pref.ok'));
+		}
+		$this->app->redirect('/profil');
+	}
+
 	// ----------------------------------------------------------------
 
-	/** Compte de l'utilisateur connecté, relu en base (avec le hash du mot de passe pour les vérifications). */
+	/** Compte connecté, relu en base. */
 	private function currentUser(): array
 	{
 		$user = (new UserModel($this->app->db()))->findById((int) Auth::id());
 		if ($user === null) {
-			// Compte désactivé ou supprimé entre-temps : on déconnecte
+			// Compte désactivé : déconnexion
 			$_SESSION = [];
 			$this->app->redirect('/login');
 			exit;
 		}
+		// Session à jour
+		$_SESSION['user']['verified'] = $user['email_verified_at'] !== null;
 
 		return $user;
 	}
@@ -153,9 +201,10 @@ class ProfileController
 			'profile'        => $profile,
 			'profileErrors'  => $profileErrors,
 			'passwordErrors' => $passwordErrors,
+			'pendingEmail'   => (new EmailVerificationModel($this->app->db()))->pendingEmail((int) $user['id'], $user['email']),
 			'flash'          => Flash::get(),
 			'csrf_token'     => Csrf::token(),
 		], 'content');
-		$this->app->render('layouts/main', ['title' => 'Mon profil']);
+		$this->app->render('layouts/main', ['title' => Lang::t('menu.profil')]);
 	}
 }
