@@ -1,5 +1,5 @@
 <main class="container">
-	<form class="card card-wide" method="post" action="/clients/<?= (int) $customer['id'] ?>/supprimer">
+	<form class="card card-wide" method="post" action="/clients/<?= (int) $customer['id'] ?>/supprimer" data-loading="Suppression…">
 		<h1>Supprimer ce client ?</h1>
 
 		<?php include __DIR__ . '/../partials/flash.php'; ?>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<title>Maquette 05 · Confirmation de suppression</title>
+	<link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+	<p class="label">05 · Confirmation de suppression — /clients/1/supprimer</p>
+
+	<header class="topbar">
+		<nav><strong>Taxi-brousse</strong><a href="#">Tableau de bord</a><a href="#">Clients</a></nav>
+		<span>Prénom Nom (rôle) · <a href="#">Déconnexion</a></span>
+	</header>
+
+	<main class="container">
+		<div class="card card-wide">
+			<h1>Supprimer ce client ?</h1>
+			<p>Vous allez supprimer <strong>Rakoto Jean</strong> (0341100001).</p>
+
+			<p class="alert alert-warning">Ce client a 2 réservation(s). Elles seront conservées.</p>
+
+			<div class="actions">
+				<span class="btn btn-secondary">Annuler</span>
+				<span class="btn btn-danger">Oui, supprimer</span>
+			</div>
+		</div>
+
+		<span class="note">Sans le droit</span>
+		<div class="empty">
+			<h1>Accès refusé</h1>
+			<p>Votre rôle ne permet pas d'effectuer cette action.</p>
+			<span class="btn">Retour à l'accueil</span>
+		</div>
+	</main>
+</body>
+</html>

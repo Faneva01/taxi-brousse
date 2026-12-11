@@ -15,7 +15,7 @@ $field = function (string $name, string $label, string $type, string $autocomple
 };
 ?>
 <main class="auth">
-	<form class="card" method="post" action="/inscription" novalidate>
+	<form class="card" method="post" action="/inscription" novalidate data-loading="Création du compte…">
 		<h1>Taxi-brousse</h1>
 		<p class="subtitle">Créer un compte employé</p>
 

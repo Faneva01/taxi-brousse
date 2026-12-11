@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<title>Maquette 04 · Formulaire client</title>
+	<link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+	<p class="label">04 · Formulaire client — /clients/nouveau</p>
+
+	<header class="topbar">
+		<nav><strong>Taxi-brousse</strong><a href="#">Tableau de bord</a><a href="#">Clients</a></nav>
+		<span>Prénom Nom (rôle) · <a href="#">Déconnexion</a></span>
+	</header>
+
+	<main class="container">
+		<div class="card card-wide">
+			<h1>Nouveau client</h1>
+
+			<p class="alert alert-error">Le formulaire contient des erreurs.</p>
+
+			<label>Nom *</label>
+			<div class="input invalid"></div>
+			<span class="field-error">Le nom est obligatoire.</span>
+
+			<label>Prénom</label>
+			<div class="input"></div>
+
+			<label>Téléphone *</label>
+			<div class="input">034 12 345 67</div>
+			<span class="hint">Ex : 034 12 345 67</span>
+
+			<label>CIN</label>
+			<div class="input"></div>
+			<span class="hint">12 chiffres, facultatif</span>
+
+			<label>Email</label>
+			<div class="input"></div>
+
+			<label>Adresse</label>
+			<div class="input"></div>
+
+			<span class="btn btn-block">Enregistrer</span>
+
+			<span class="note">Pendant l'envoi</span>
+			<span class="btn btn-block" style="margin-top:0;opacity:.8">⟳ Enregistrement…</span>
+		</div>
+	</main>
+</body>
+</html>

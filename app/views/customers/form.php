@@ -19,7 +19,7 @@ $field = function (string $name, string $label, string $type = 'text', bool $req
 <main class="container">
 	<p><a href="/clients">&laquo; Retour à la liste</a></p>
 
-	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" novalidate>
+	<form class="card card-wide" method="post" action="<?= htmlspecialchars($action) ?>" novalidate data-loading="Enregistrement…">
 		<h1><?= htmlspecialchars($heading) ?></h1>
 
 		<?php if (isset($errors['_'])): ?>

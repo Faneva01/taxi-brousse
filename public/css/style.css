@@ -195,3 +195,26 @@ input[aria-invalid="true"] { border-color: #b42318; }
 .hint { display: block; margin-top: 4px; color: #52606d; }
 .field-error { display: block; margin-top: 4px; color: #b42318; font-weight: 600; }
 .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+/* Indicateur de chargement sur un bouton (voir public/js/app.js) */
+.btn.is-loading {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	opacity: .8;
+	cursor: progress;
+}
+.btn.is-loading::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+	.btn.is-loading::before { animation: none; }
+}
