@@ -1,0 +1,30 @@
+<?php
+use app\utils\Auth;
+
+$duree = $product['duree_minutes'] === null
+	? '—'
+	: intdiv((int) $product['duree_minutes'], 60) . ' h ' . str_pad((string) ((int) $product['duree_minutes'] % 60), 2, '0', STR_PAD_LEFT);
+?>
+<main class="container">
+	<p><a href="/trajets">&laquo; Retour à la liste</a></p>
+
+	<?php include __DIR__ . '/../partials/flash.php'; ?>
+
+	<div class="page-head">
+		<h1><?= htmlspecialchars($product['ville_depart'] . ' → ' . $product['ville_arrivee']) ?></h1>
+		<?php if (Auth::can('trajets.modifier')): ?>
+			<a href="/trajets/<?= (int) $product['id'] ?>/modifier" class="btn btn-inline">Modifier</a>
+		<?php endif; ?>
+	</div>
+
+	<dl class="details">
+		<dt>Code</dt><dd><?= htmlspecialchars($product['code']) ?></dd>
+		<dt>Catégorie</dt><dd><?= htmlspecialchars($product['categorie']) ?></dd>
+		<dt>Prix</dt><dd><?= number_format((int) $product['prix'], 0, ',', ' ') ?> Ar</dd>
+		<dt>Places par départ</dt><dd><?= (int) $product['places_max'] ?></dd>
+		<dt>Durée estimée</dt><dd><?= htmlspecialchars($duree) ?></dd>
+		<dt>État</dt><dd><?= (int) $product['actif'] === 1 ? 'Actif (proposé à la réservation)' : 'Inactif (non proposé)' ?></dd>
+		<dt>Réservations</dt><dd><?= $nbOrders ?></dd>
+		<dt>Créé le</dt><dd><?= htmlspecialchars($product['created_at']) ?></dd>
+	</dl>
+</main>

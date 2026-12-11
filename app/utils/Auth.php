@@ -18,6 +18,9 @@ class Auth
 		'clients.creer'     => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'clients.modifier'  => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
 		'clients.supprimer' => [self::GESTIONNAIRE, self::ADMIN],
+		'trajets.voir'      => [self::UTILISATEUR, self::GESTIONNAIRE, self::ADMIN],
+		'trajets.creer'     => [self::GESTIONNAIRE, self::ADMIN],
+		'trajets.modifier'  => [self::GESTIONNAIRE, self::ADMIN],
 	];
 
 	/** Utilisateur connecté, ou null. */

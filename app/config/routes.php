@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\ProductController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -39,6 +40,14 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'update'])->addMiddleware($can('clients.modifier'));
 		$router->get('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'confirmDelete'])->addMiddleware($can('clients.supprimer'));
 		$router->post('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'delete'])->addMiddleware($can('clients.supprimer'));
+
+		// Trajets : lecture pour tous les employés, écriture pour gestionnaire / administrateur
+		$router->get('/trajets', [ProductController::class, 'index'])->addMiddleware($can('trajets.voir'));
+		$router->get('/trajets/nouveau', [ProductController::class, 'create'])->addMiddleware($can('trajets.creer'));
+		$router->post('/trajets', [ProductController::class, 'store'])->addMiddleware($can('trajets.creer'));
+		$router->get('/trajets/@id:[0-9]+', [ProductController::class, 'show'])->addMiddleware($can('trajets.voir'));
+		$router->get('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'edit'])->addMiddleware($can('trajets.modifier'));
+		$router->post('/trajets/@id:[0-9]+/modifier', [ProductController::class, 'update'])->addMiddleware($can('trajets.modifier'));
 	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);

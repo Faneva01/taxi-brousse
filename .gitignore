@@ -4,4 +4,4 @@ reponse/Flightphp-Avancement-20260712.md
 /db/*.sqlite
 /app/log/*
 /app/cache/*
-/db/schema.md
+/todo.txt
