@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<title>Maquette 03 · Fiche client</title>
+	<link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+	<p class="label">03 · Fiche client — /clients/1</p>
+
+	<header class="topbar">
+		<nav><strong>Taxi-brousse</strong><a href="#">Tableau de bord</a><a href="#">Clients</a></nav>
+		<span>Prénom Nom (rôle) · <a href="#">Déconnexion</a></span>
+	</header>
+
+	<main class="container">
+		<p><a href="#" style="color:#0b6e4f">« Retour à la liste</a></p>
+
+		<div class="head">
+			<h1>Rakoto Jean</h1>
+			<div>
+				<span class="btn">Modifier</span>
+				<span class="btn btn-danger">Supprimer</span>
+			</div>
+		</div>
+
+		<dl class="details">
+			<dt>Téléphone</dt><dd>0341100001</dd>
+			<dt>CIN</dt><dd>101211000001</dd>
+			<dt>Email</dt><dd>jean.rakoto@mail.mg</dd>
+			<dt>Adresse</dt><dd>Antananarivo</dd>
+		</dl>
+
+		<h2>Réservations</h2>
+		<table>
+			<tr><th>Référence</th><th>Départ</th><th>Statut</th><th class="num">Total (Ar)</th></tr>
+			<tr><td>RES-20261211-0005</td><td>2026-12-15 06:00</td><td>annulee</td><td class="num">180 000</td></tr>
+			<tr><td>RES-20261211-0001</td><td>2026-12-12 06:00</td><td>confirmee</td><td class="num">130 000</td></tr>
+		</table>
+
+		<span class="note">État vide</span>
+		<p class="empty">Ce client n'a encore aucune réservation.</p>
+	</main>
+</body>
+</html>
