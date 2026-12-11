@@ -7,6 +7,7 @@
 	<link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+	<?php if (isset($_SESSION['user'])) include __DIR__ . '/../partials/topbar.php'; ?>
 	<?= $content ?>
 </body>
 </html>

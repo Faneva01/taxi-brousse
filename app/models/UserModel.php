@@ -19,7 +19,10 @@ class UserModel
 	public function findByEmail(string $email): ?array
 	{
 		$user = $this->db->fetchRow(
-			'SELECT * FROM users WHERE email = ? AND actif = 1 AND deleted_at IS NULL',
+			'SELECT u.*, r.libelle AS role
+			FROM users u
+			JOIN roles r ON r.id = u.id_role
+			WHERE u.email = ? AND u.actif = 1 AND u.deleted_at IS NULL',
 			[$email]
 		);
 

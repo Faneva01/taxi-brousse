@@ -1,0 +1,13 @@
+<?php $user = $_SESSION['user']; ?>
+<header class="topbar">
+	<nav class="menu">
+		<strong>Taxi-brousse</strong>
+		<a href="/">Tableau de bord</a>
+		<a href="/clients">Clients</a>
+	</nav>
+	<form method="post" action="/logout">
+		<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\app\utils\Csrf::token()) ?>">
+		<span><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom']) ?> (<?= htmlspecialchars($user['role']) ?>)</span>
+		<button type="submit" class="btn btn-link">Déconnexion</button>
+	</form>
+</header>

@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS roles (
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
-    prenom  TEXT NOT NULL,
+    prenom  TEXT,
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     mot_de_passe TEXT NOT NULL,                      -- hash 
     id_role INTEGER NOT NULL,
