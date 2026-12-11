@@ -341,3 +341,7 @@ details summary { cursor: pointer; font-weight: 600; color: #0b6e4f; min-height:
 	.form-actions { flex-direction: column-reverse; }
 	.form-actions .btn { width: 100%; justify-content: center; }
 }
+
+/* Lien « Mot de passe oublié ? » sous le champ mot de passe */
+.forgot { align-self: flex-end; margin-top: 8px; color: #0b6e4f; }
+.card .btn-inline { justify-content: center; min-height: 44px; }

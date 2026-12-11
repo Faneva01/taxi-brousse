@@ -8,6 +8,7 @@
 | Product | `products` | Trajet vendu (départ → arrivée, tarif) |
 | Order | `orders` (+ `order_status`) | Réservation et son statut |
 | OrderLine | `order_lines` | Ligne de réservation (trajet × nombre de places) |
+| — (niveau 3) | `password_resets`, `password_reset_requests` | Mot de passe oublié : jetons et limite des demandes |
 
 ```mermaid
 erDiagram
@@ -18,6 +19,7 @@ erDiagram
     products ||--o{ order_lines : "concerne"
     categories ||--o{ products : "classe"
     order_status ||--o{ orders : "qualifie"
+    users ||--o{ password_resets : "demande"
 
     roles {
         INTEGER id PK
@@ -78,6 +80,20 @@ erDiagram
         INTEGER id PK
         TEXT libelle UK "en_attente, confirmee, annulee, terminee"
     }
+    password_resets {
+        INTEGER id PK
+        INTEGER id_user FK
+        TEXT token_hash UK "SHA-256 du jeton"
+        TEXT expires_at "création + 30 min"
+        TEXT used_at "rempli = inutilisable"
+        TEXT created_at
+    }
+    password_reset_requests {
+        INTEGER id PK
+        TEXT email "même si aucun compte"
+        TEXT ip
+        TEXT created_at
+    }
     order_lines {
         INTEGER id PK
         INTEGER id_order FK
@@ -97,3 +113,5 @@ erDiagram
 - **Statut dans une table `order_status`** : on peut ajouter un statut sans modifier la structure de `orders`, et la clé étrangère empêche un statut inconnu.
 - **Contraintes `CHECK`** : quantité > 0, prix ≥ 0, ville de départ ≠ ville d'arrivée.
 - **SQLite** : les clés étrangères ne sont vérifiées qu'avec `PRAGMA foreign_keys = ON` (activé dans `db/init.php` et à activer aussi à la connexion de l'application).
+- **Jetons de réinitialisation hachés** (`password_resets.token_hash`) : si la base fuite, les liens ne sont pas utilisables. Un jeton expire après 30 minutes et ne sert qu'une fois (`used_at`). Les jetons d'un compte supprimé définitivement sont effacés avec lui (`ON DELETE CASCADE`).
+- **`password_reset_requests` sans clé étrangère** : on enregistre aussi les demandes pour une adresse sans compte, pour appliquer la même limite (3 par adresse et 10 par IP en une heure) sans révéler quelles adresses existent.

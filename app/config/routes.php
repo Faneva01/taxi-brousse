@@ -4,6 +4,7 @@ use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
+use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
@@ -26,6 +27,12 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/logout', [AuthController::class, 'logout']);
 	$router->get('/inscription', [AuthController::class, 'showRegister']);
 	$router->post('/inscription', [AuthController::class, 'register']);
+
+	// Mot de passe oublié (pages publiques)
+	$router->get('/mot-de-passe-oublie', [PasswordResetController::class, 'showRequest']);
+	$router->post('/mot-de-passe-oublie', [PasswordResetController::class, 'sendLink']);
+	$router->get('/reinitialiser', [PasswordResetController::class, 'showReset']);
+	$router->post('/reinitialiser', [PasswordResetController::class, 'reset']);
 
 	// Pages réservées aux personnes connectées (AuthMiddleware sur tout le groupe)
 	$router->group('', function (Router $router) use ($app) {
