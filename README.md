@@ -90,7 +90,7 @@ Un compte dont l'adresse e-mail n'est pas vérifiée peut seulement consulter le
 ## Démonstration (niveau 3, partie 2)
 
 1. **Corbeille** : supprimer un client puis une de ses réservations. Dans « Corbeille », restaurer la réservation : refusé, le client est encore supprimé. Restaurer le client, puis la réservation.
-2. **Alertes** : sur le tableau de bord, cliquer une alerte. La liste des réservations s'ouvre avec le bon filtre.
+2. **Alertes** : sur le tableau de bord, cliquer une alerte. La liste des réservations s'ouvre avec le bon filtre. Après `php db/init.php --fresh`, les données de démonstration donnent toujours une alerte de stock bas (départ dans 2 jours) et une alerte de retard (départ d'hier).
 3. **Langue** : dans « Mon profil », choisir « Malagasy ». Se déconnecter, se reconnecter depuis un autre navigateur : le menu est toujours en malagasy.
 4. **Perte de connexion** : ouvrir « Nouveau client », remplir le formulaire. Outils du navigateur (F12) → Réseau → « Hors ligne ». Cliquer « Enregistrer » : message, saisie gardée. Repasser en ligne, cliquer « Réessayer » : le client est créé une seule fois.
 
@@ -135,4 +135,5 @@ bash tests/droits.sh
 | `docs/maquettes/` | Maquettes des écrans |
 | `docs/charte.md` | Charte graphique (couleurs, contraste, ton) |
 | `db/schema.md` | Schéma de la base |
+| `docs/note-recherche.md` | Note de recherche : une réponse par piste, avec ses sources |
 | `tests/` | Test des droits par rôle |
