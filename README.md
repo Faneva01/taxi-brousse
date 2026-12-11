@@ -65,6 +65,7 @@ Mot de passe pour tous : `password123`
 
 - Connexion, inscription avec vérification de l'adresse e-mail, profil (nom, email, mot de passe), mot de passe oublié
 - Clients, trajets et réservations : liste avec tri, recherche et filtres, détail, création, modification, suppression
+- Historique des statuts dans le détail de chaque réservation
 - Tableau de bord : départs du jour, chiffre d'affaires, réservations en attente, graphique par jour
 - Corbeille (administrateur) : restaurer ou supprimer définitivement
 - Administration (administrateur) : rôle des comptes, journal des actions sensibles (`/admin/journal`)
@@ -76,6 +77,14 @@ Mot de passe pour tous : `password123`
 | Administrateur | en plus : corbeille (suppression définitive), rôles des comptes, journal |
 
 Un compte dont l'adresse e-mail n'est pas vérifiée peut seulement consulter les données.
+
+## Démonstration (niveau 3, partie 1)
+
+1. **Mot de passe oublié** : sur la page de connexion, cliquer « Mot de passe oublié ? » et saisir `gestionnaire@taxi-brousse.mg`. Ouvrir le lien écrit dans `app/log/mails.log`, choisir un nouveau mot de passe, puis se connecter avec.
+2. **Vérification de l'e-mail** : créer un compte avec « S'inscrire ». Une fois connecté, le compte peut seulement consulter. Ouvrir le lien de `mails.log` : le bandeau disparaît et la création est possible.
+3. **Journal** : se connecter en `admin@taxi-brousse.mg`, menu « Journal ». Les actions précédentes y sont, filtrables par action, utilisateur et date.
+
+Pour revenir aux données de départ : `php db/init.php --fresh`.
 
 ## Organisation
 
