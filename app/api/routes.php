@@ -1,0 +1,19 @@
+<?php
+
+use app\api\v2\ReservationControllerV2;
+use flight\net\Router;
+
+/**
+ * Routes de l'API, chargées depuis app/config/routes.php.
+ *
+ * @var Router $router
+ */
+
+// ---------------------------------------------------------------- v2
+$router->group('/api/v2', function (Router $router) {
+	$router->get('/reservations', [ReservationControllerV2::class, 'lister']);
+	$router->get('/reservations/@id:[0-9]+', [ReservationControllerV2::class, 'lire']);
+	$router->post('/reservations', [ReservationControllerV2::class, 'creer']);
+	$router->put('/reservations/@id:[0-9]+', [ReservationControllerV2::class, 'modifier']);
+	$router->delete('/reservations/@id:[0-9]+', [ReservationControllerV2::class, 'supprimer']);
+});
