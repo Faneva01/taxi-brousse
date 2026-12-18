@@ -2,6 +2,7 @@
 
 namespace app\utils;
 
+use app\models\AuditModel;
 use Flight;
 
 /**
@@ -30,17 +31,14 @@ class Audit
 		// Auteur : la personne connectée, sauf si $actor est donné
 		$actor ??= Auth::user();
 
-		Flight::db()->runQuery(
-			'INSERT INTO audit_logs (id_user, user_label, action, cible_type, cible_id, details, ip) VALUES (?, ?, ?, ?, ?, ?, ?)',
-			[
-				$actor['id'] ?? null,
-				$actor !== null ? trim(($actor['prenom'] ?? '') . ' ' . ($actor['nom'] ?? '')) . ' <' . ($actor['email'] ?? '') . '>' : null,
-				$action,
-				$targetType,
-				$targetId,
-				$details !== null ? mb_substr($details, 0, 255) : null,
-				Flight::request()->ip,
-			]
+		(new AuditModel(Flight::db()))->create(
+			$actor['id'] ?? null,
+			$actor !== null ? trim(($actor['prenom'] ?? '') . ' ' . ($actor['nom'] ?? '')) . ' <' . ($actor['email'] ?? '') . '>' : null,
+			$action,
+			$targetType,
+			$targetId,
+			$details !== null ? mb_substr($details, 0, 255) : null,
+			Flight::request()->ip
 		);
 	}
 }

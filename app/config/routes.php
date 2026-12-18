@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\controllers\AdminController;
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
@@ -14,6 +15,7 @@ use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
+use flight\net\Route;
 use flight\net\Router;
 
 /**
@@ -101,18 +103,40 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/admin/journal', [AdminController::class, 'journal'])->addMiddleware($can('journal'));
 	}, [AuthMiddleware::class]);
 
+	require __DIR__ . '/../api/routes.php';
+
 }, [SecurityHeadersMiddleware::class]);
 
+$estApi = fn () => str_starts_with($app->request()->url, '/api');
+
 // Page 403
-$app->map('forbidden', function () use ($app) {
+$app->map('forbidden', function () use ($app, $estApi) {
+	if ($estApi()) {
+		Reponse::erreur('Accès refusé', 403);
+		return;
+	}
 	$app->render('errors/403', [], 'content');
 	$html = $app->view()->fetch('layouts/main', ['title' => 'Accès refusé']);
 	$app->halt(403, $html);
 });
 
 // Page 404
-$app->map('notFound', function () use ($app) {
+$app->map('notFound', function () use ($app, $estApi) {
+	if ($estApi()) {
+		Reponse::erreur('Route introuvable', 404);
+		return;
+	}
 	$app->render('errors/404', [], 'content');
 	$html = $app->view()->fetch('layouts/main', ['title' => 'Page introuvable']);
 	$app->halt(404, $html);
+});
+
+// Verbe non autorisé
+$app->map('methodNotFound', function (Route $route) use ($app, $estApi) {
+	$app->response()->header('Allow', implode(', ', $route->methods));
+	if ($estApi()) {
+		Reponse::erreur('Méthode non autorisée', 405);
+		return;
+	}
+	$app->halt(405, 'Méthode non autorisée');
 });

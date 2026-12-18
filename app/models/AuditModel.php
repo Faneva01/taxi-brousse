@@ -6,7 +6,7 @@ use app\utils\Audit;
 use app\utils\ListQuery;
 use flight\database\PdoWrapper;
 
-/** Lecture du journal des actions. */
+/** Journal des actions : lecture et ajout. */
 class AuditModel
 {
 	public const SORTABLE = [
@@ -41,6 +41,15 @@ class AuditModel
 			ORDER BY {$list->orderBy('a.id')}
 			LIMIT ? OFFSET ?",
 			[...$params, $perPage, ($list->page - 1) * $perPage]
+		);
+	}
+
+	/** Ajoute une entrée au journal. */
+	public function create(?int $userId, ?string $userLabel, string $action, ?string $targetType, ?int $targetId, ?string $details, ?string $ip): void
+	{
+		$this->db->runQuery(
+			'INSERT INTO audit_logs (id_user, user_label, action, cible_type, cible_id, details, ip) VALUES (?, ?, ?, ?, ?, ?, ?)',
+			[$userId, $userLabel, $action, $targetType, $targetId, $details, $ip]
 		);
 	}
 

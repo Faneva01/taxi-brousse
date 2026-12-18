@@ -43,6 +43,8 @@ class OrderModel
 
 	public const FILTERS = ['statut', 'du', 'au', 'retard', 'trajet'];
 
+	public const MAX_LINES = 10;
+
 	private PdoWrapper $db;
 
 	public function __construct(PdoWrapper $db)
@@ -225,6 +227,89 @@ class OrderModel
 		}
 
 		return $byId;
+	}
+
+	// ---------------------------------------------------------------- Validation
+
+	/**
+	 * Règles d'une réservation, partagées par le site et l'API.
+	 * $data : id_customer, date_depart (AAAA-MM-JJ HH:MM), lines [['product' => , 'quantite' => ]], en texte.
+	 * $orderId : réservation modifiée, null pour une création.
+	 * Retourne champ => message (vide si tout est valide).
+	 */
+	public function valider(array $data, ?int $orderId = null): array
+	{
+		$errors = [];
+		$lines  = [];
+
+		if (!ctype_digit($data['id_customer']) || !$this->customerExists((int) $data['id_customer'])) {
+			$errors['id_customer'] = 'Choisissez un client de la liste.';
+		}
+
+		$date = \DateTime::createFromFormat('!Y-m-d H:i', $data['date_depart']);
+		if ($date === false || $date->format('Y-m-d H:i') !== $data['date_depart']) {
+			$errors['date_depart'] = 'Date et heure de départ obligatoires.';
+		} elseif ($date < new \DateTime('today')) {
+			$errors['date_depart'] = 'Le départ ne peut pas être dans le passé.';
+		}
+
+		if ($data['lines'] === []) {
+			$errors['lines'] = 'Ajoutez au moins une ligne (un trajet et un nombre de places).';
+		} elseif (count($data['lines']) > self::MAX_LINES) {
+			$errors['lines'] = 'Pas plus de ' . self::MAX_LINES . ' lignes.';
+		}
+
+		$ids      = array_map('intval', array_filter(array_column($data['lines'], 'product'), 'ctype_digit'));
+		$products = $this->productsById($ids);
+
+		foreach ($data['lines'] as $i => $line) {
+			$pid = ctype_digit($line['product']) ? (int) $line['product'] : 0;
+			$qte = ctype_digit($line['quantite']) ? (int) $line['quantite'] : 0;
+
+			if (!isset($products[$pid])) {
+				$errors["lines.$i"] = 'Choisissez un trajet.';
+			} elseif ((int) $products[$pid]['actif'] !== 1 && !$this->wasInOrder($orderId, $pid)) {
+				$errors["lines.$i"] = "Ce trajet n'est plus proposé.";
+			} elseif ($qte < 1 || $qte > 100) {
+				$errors["lines.$i"] = 'Nombre de places : entre 1 et 100.';
+			} elseif (isset($lines[$pid])) {
+				$errors["lines.$i"] = 'Ce trajet est déjà sur une autre ligne : modifiez le nombre de places.';
+			} else {
+				$lines[$pid] = $qte;
+			}
+		}
+
+		// Places restantes pour ce départ
+		if (!isset($errors['date_depart'])) {
+			foreach ($data['lines'] as $i => $line) {
+				$pid = (int) $line['product'];
+				if (isset($errors["lines.$i"]) || !isset($lines[$pid])) {
+					continue;
+				}
+				$left = (int) $products[$pid]['places_max'] - $this->seatsTaken($pid, $data['date_depart'], $orderId);
+				if ($lines[$pid] > $left) {
+					$errors["lines.$i"] = $left > 0 ? "Plus que $left place(s) pour ce départ." : 'Ce départ est complet.';
+				}
+			}
+		}
+
+		return $errors;
+	}
+
+	/** Lignes validées sous la forme attendue par create() et update() : trajet => places. */
+	public static function quantites(array $lines): array
+	{
+		$quantites = [];
+		foreach ($lines as $line) {
+			$quantites[(int) $line['product']] = (int) $line['quantite'];
+		}
+
+		return $quantites;
+	}
+
+	private function wasInOrder(?int $orderId, int $productId): bool
+	{
+		return $orderId !== null && in_array($productId, array_map('intval', array_column($this->lines($orderId), 'id_product')), true);
 	}
 
 	// ---------------------------------------------------------------- Écriture

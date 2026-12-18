@@ -1,6 +1,11 @@
 <?php
 /** Page d'erreur 500, sans détail technique. */
 http_response_code(500);
+if (str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/api')) {
+	header('Content-Type: application/json');
+	echo json_encode(['erreur' => 'Erreur interne']);
+	return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">

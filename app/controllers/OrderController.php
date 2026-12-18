@@ -20,7 +20,6 @@ use flight\Engine;
 class OrderController
 {
 	private const PER_PAGE = 15;
-	private const MAX_LINES = 10;
 
 	protected Engine $app;
 
@@ -104,13 +103,13 @@ class OrderController
 			return;
 		}
 
-		[$errors, $lines] = $this->validate($data);
+		$errors = $this->model()->valider($data);
 		if ($errors !== []) {
 			$this->renderForm('Nouvelle réservation', '/reservations', $data, $errors);
 			return;
 		}
 
-		$id = $this->model()->create((int) $data['id_customer'], Auth::id(), $data['date_depart'], $lines);
+		$id = $this->model()->create((int) $data['id_customer'], Auth::id(), $data['date_depart'], OrderModel::quantites($data['lines']));
 		FormToken::markDone($formId, '/reservations/' . $id);
 		Flash::set('success', 'Réservation créée (en attente). Vérifiez-la puis confirmez-la.');
 		$this->app->redirect('/reservations/' . $id);
@@ -149,13 +148,13 @@ class OrderController
 			return;
 		}
 
-		[$errors, $lines] = $this->validate($data, $id);
+		$errors = $this->model()->valider($data, $id);
 		if ($errors !== []) {
 			$this->renderForm($heading, "/reservations/$id/modifier", $data, $errors, $id);
 			return;
 		}
 
-		$this->model()->update($id, (int) $data['id_customer'], $data['date_depart'], $lines);
+		$this->model()->update($id, (int) $data['id_customer'], $data['date_depart'], OrderModel::quantites($data['lines']));
 		Flash::set('success', 'Réservation modifiée. Le total a été recalculé.');
 		$this->app->redirect('/reservations/' . $id);
 	}
@@ -319,7 +318,7 @@ class OrderController
 	{
 		$post  = $this->app->request()->data;
 		$lines = [];
-		foreach (is_array($post->lines) ? array_slice($post->lines, 0, self::MAX_LINES) : [] as $line) {
+		foreach (is_array($post->lines) ? array_slice($post->lines, 0, OrderModel::MAX_LINES) : [] as $line) {
 			$product  = is_array($line) ? trim((string) ($line['product'] ?? '')) : '';
 			$quantite = is_array($line) ? trim((string) ($line['quantite'] ?? '')) : '';
 			if ($product !== '' || $quantite !== '') {
@@ -333,70 +332,6 @@ class OrderController
 			'date_depart' => str_replace('T', ' ', trim((string) $post->date_depart)),
 			'lines'       => $lines,
 		];
-	}
-
-	/** Validation : retourne [erreurs, lignes]. */
-	private function validate(array $data, ?int $orderId = null): array
-	{
-		$errors = [];
-		$model  = $this->model();
-		$lines  = [];
-
-		if (!ctype_digit($data['id_customer']) || !$model->customerExists((int) $data['id_customer'])) {
-			$errors['id_customer'] = 'Choisissez un client de la liste.';
-		}
-
-		$date = \DateTime::createFromFormat('!Y-m-d H:i', $data['date_depart']);
-		if ($date === false || $date->format('Y-m-d H:i') !== $data['date_depart']) {
-			$errors['date_depart'] = 'Date et heure de départ obligatoires.';
-		} elseif ($date < new \DateTime('today')) {
-			$errors['date_depart'] = 'Le départ ne peut pas être dans le passé.';
-		}
-
-		if ($data['lines'] === []) {
-			$errors['lines'] = 'Ajoutez au moins une ligne (un trajet et un nombre de places).';
-		}
-
-		$ids      = array_map('intval', array_filter(array_column($data['lines'], 'product'), 'ctype_digit'));
-		$products = $model->productsById($ids);
-
-		foreach ($data['lines'] as $i => $line) {
-			$pid = ctype_digit($line['product']) ? (int) $line['product'] : 0;
-			$qte = ctype_digit($line['quantite']) ? (int) $line['quantite'] : 0;
-
-			if (!isset($products[$pid])) {
-				$errors["lines.$i"] = 'Choisissez un trajet.';
-			} elseif ((int) $products[$pid]['actif'] !== 1 && !$this->wasInOrder($orderId, $pid)) {
-				$errors["lines.$i"] = "Ce trajet n'est plus proposé.";
-			} elseif ($qte < 1 || $qte > 100) {
-				$errors["lines.$i"] = 'Nombre de places : entre 1 et 100.';
-			} elseif (isset($lines[$pid])) {
-				$errors["lines.$i"] = 'Ce trajet est déjà sur une autre ligne : modifiez le nombre de places.';
-			} else {
-				$lines[$pid] = $qte;
-			}
-		}
-
-		// Places restantes pour ce départ
-		if (!isset($errors['date_depart'])) {
-			foreach ($data['lines'] as $i => $line) {
-				$pid = (int) $line['product'];
-				if (isset($errors["lines.$i"]) || !isset($lines[$pid])) {
-					continue;
-				}
-				$left = (int) $products[$pid]['places_max'] - $model->seatsTaken($pid, $data['date_depart'], $orderId);
-				if ($lines[$pid] > $left) {
-					$errors["lines.$i"] = $left > 0 ? "Plus que $left place(s) pour ce départ." : 'Ce départ est complet.';
-				}
-			}
-		}
-
-		return [$errors, $lines];
-	}
-
-	private function wasInOrder(?int $orderId, int $productId): bool
-	{
-		return $orderId !== null && in_array($productId, array_map('intval', array_column($this->model()->lines($orderId), 'id_product')), true);
 	}
 
 	private function renderForm(string $title, string $action, array $order, array $errors = [], ?int $orderId = null): void
@@ -424,7 +359,7 @@ class OrderController
 			'customers'  => $this->model()->customers(),
 			'products'   => $products,
 			'errors'     => $errors,
-			'maxLines'   => self::MAX_LINES,
+			'maxLines'   => OrderModel::MAX_LINES,
 			'csrf_token' => Csrf::token(),
 		]);
 	}
